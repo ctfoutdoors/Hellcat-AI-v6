@@ -6,24 +6,24 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
-import Leads from "./pages/Leads";
-import Companies from "./pages/Companies";
-import People from "./pages/People";
-import Competitors from "./pages/Competitors";
-import Documents from "./pages/Documents";
-import Monitoring from "./pages/Monitoring";
+import BrandIntelligence from "./pages/BrandIntelligence";
+import CompetitorIntelligence from "./pages/CompetitorIntelligence";
+import ProductIntelligence from "./pages/ProductIntelligence";
+import MarketIntelligence from "./pages/MarketIntelligence";
+import CustomerIntelligence from "./pages/CustomerIntelligence";
+import ThreatIntelligence from "./pages/ThreatIntelligence";
 
 function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/dashboard"} component={Dashboard} />
-      <Route path={"/leads"} component={Leads} />
-      <Route path={"/companies"} component={Companies} />
-      <Route path={"/people"} component={People} />
-      <Route path={"/competitors"} component={Competitors} />
-      <Route path={"/documents"} component={Documents} />
-      <Route path={"/monitoring"} component={Monitoring} />
+      <Route path={"/brand"} component={BrandIntelligence} />
+      <Route path={"/competitor"} component={CompetitorIntelligence} />
+      <Route path={"/product"} component={ProductIntelligence} />
+      <Route path={"/market"} component={MarketIntelligence} />
+      <Route path={"/customer"} component={CustomerIntelligence} />
+      <Route path={"/threat"} component={ThreatIntelligence} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

@@ -93,3 +93,15 @@
 
 ## Progress Update
 Backend infrastructure phase completed - AI service, scraping service, database helpers, and tRPC routers are now operational.
+
+
+## Navigation Restructuring (New Request)
+- [x] Redesign sidebar navigation with intelligence categories
+- [x] Create Brand Intelligence page
+- [x] Create Competitor Intelligence page (migrate existing competitor data)
+- [x] Create Product Intelligence page
+- [x] Create Market Intelligence page
+- [x] Create Customer Intelligence page
+- [x] Create Threat Intelligence page
+- [x] Update routing in App.tsx
+- [x] Migrate existing functionality to new structure
