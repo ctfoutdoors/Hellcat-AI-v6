@@ -12,10 +12,11 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
-import { Loader2 } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import DocumentUpload from "@/components/DocumentUpload";
 
 export default function NewCase() {
   const [, setLocation] = useLocation();
@@ -25,7 +26,8 @@ export default function NewCase() {
   const [carrier, setCarrier] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("");
   const [claimAmount, setClaimAmount] = useState("");
-  const [priority, setPriority] = useState("medium");
+  const [priority, setPriority] = useState<string>("medium");
+  const [extractionId, setExtractionId] = useState<number | undefined>();
 
   const createCaseMutation = trpc.cases.create.useMutation({
     onSuccess: (data) => {
@@ -61,6 +63,17 @@ export default function NewCase() {
     });
   };
 
+  const handleDataExtracted = (data: any) => {
+    if (data.title) setTitle(data.title);
+    if (data.description) setDescription(data.description);
+    if (data.caseType) setCaseType(data.caseType);
+    if (data.carrier) setCarrier(data.carrier);
+    if (data.trackingNumber) setTrackingNumber(data.trackingNumber);
+    if (data.claimAmount) setClaimAmount(data.claimAmount);
+    if (data.priority) setPriority(data.priority);
+    if (data.extractionId) setExtractionId(data.extractionId);
+  };
+
   return (
       <div className="max-w-4xl">
         <div className="mb-6">
@@ -68,6 +81,29 @@ export default function NewCase() {
           <p className="text-muted-foreground mt-2">
             File a new carrier dispute or claim
           </p>
+        </div>
+
+        {/* AI Document Upload */}
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-3">
+            <Sparkles className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-semibold">AI-Powered Document Upload</h2>
+          </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            Upload a carrier document (invoice, tracking report, email) and let AI extract the case information automatically.
+          </p>
+          <DocumentUpload onDataExtracted={handleDataExtracted} />
+        </div>
+
+        <div className="relative my-8">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-background px-2 text-muted-foreground">
+              Or enter manually
+            </span>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit}>

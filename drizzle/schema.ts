@@ -162,6 +162,26 @@ export type InsertCaseNote = typeof caseNotes.$inferInsert;
 export type CaseActivity = typeof caseActivities.$inferSelect;
 export type InsertCaseActivity = typeof caseActivities.$inferInsert;
 
+/**
+ * Extraction History - AI Learning System
+ * Tracks document extractions to improve accuracy over time
+ */
+export const extractionHistory = mysqlTable("extraction_history", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  fileName: varchar("fileName", { length: 255 }).notNull(),
+  fileType: varchar("fileType", { length: 100 }).notNull(),
+  extractedData: text("extractedData").notNull(), // JSON string of extracted data
+  finalData: text("finalData"), // JSON string of user-corrected data
+  wasModified: int("wasModified").default(0).notNull(), // 0 = accepted as-is, 1 = user modified
+  confidenceScores: text("confidenceScores"), // JSON string of confidence scores
+  caseId: int("caseId"), // Link to created case if applicable
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ExtractionHistory = typeof extractionHistory.$inferSelect;
+export type InsertExtractionHistory = typeof extractionHistory.$inferInsert;
+
 export const caseTemplates = mysqlTable("case_templates", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),

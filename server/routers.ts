@@ -129,6 +129,17 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return await db.getCaseActivities(input.caseId);
       }),
+
+    // Phase 4: AI Document Extraction
+    extractFromDocument: protectedProcedure
+      .input(z.object({
+        fileName: z.string(),
+        fileType: z.string(),
+        fileData: z.string(), // base64 encoded
+      }))
+      .mutation(async ({ input, ctx }) => {
+        return await db.extractCaseDataFromDocument(input, ctx.user.id);
+      }),
   }),
 });
 

@@ -331,3 +331,54 @@
 - [x] Fix seed script to handle duplicate entries (cleared existing data)
 - [x] Run database migration to create missing tables
 - [x] Successfully seeded 10 test cases
+
+
+### Current Work: Create Case Page Implementation
+- [ ] Design Create Case form layout with all required fields
+- [ ] Add carrier dropdown (FedEx, UPS, USPS, DHL, OnTrac, Amazon Logistics)
+- [ ] Add case type selection (Billing Adjustments, Package Damages, SLA Violations, Lost Packages, Incorrect Charges)
+- [ ] Add tracking number input with format validation
+- [ ] Add order number fields (ShipStation ID, WooCommerce Order #)
+- [ ] Add claim amount input (currency formatted)
+- [ ] Add description textarea
+- [ ] Add priority selector (Low, Medium, High, Urgent)
+- [ ] Implement form validation
+- [ ] Create tRPC mutation for case creation
+- [ ] Add success/error toast notifications
+- [ ] Redirect to case detail page after creation
+- [ ] Test form submission with various data
+
+
+## Phase 4: AI-Powered Document Upload & Auto-Fill (Current Priority)
+
+### Frontend - Drag & Drop Upload Interface
+- [x] Create drag & drop zone component on Create Case page
+- [x] Add file upload UI with progress indicator
+- [x] Support multiple file types (PDF, images, emails)
+- [x] Show preview of uploaded documents
+- [x] Display extracted data in review panel
+- [x] Add "Use Extracted Data" button to auto-fill form
+- [x] Show confidence scores for extracted fields
+
+### Backend - AI Document Extraction
+- [x] Create document upload endpoint with S3 storage
+- [x] Implement LLM-based document parsing
+- [x] Extract key fields: carrier, tracking number, case type, claim amount, description
+- [x] Handle various document formats (invoices, tracking reports, emails, screenshots)
+- [x] Return structured JSON with extracted data and confidence scores
+- [ ] Store extraction results for learning (future enhancement)
+
+### Learning System
+- [x] Create extraction_history table to store AI extractions
+- [x] Track user corrections to improve accuracy
+- [x] Build feedback loop when user modifies extracted data
+- [x] Implement extraction statistics and monitoring
+- [ ] Generate training examples from successful extractions (future enhancement)
+- [ ] Implement confidence scoring based on historical accuracy (future enhancement)
+
+### Document Types to Support
+- [ ] Carrier invoices (FedEx, UPS, USPS, DHL)
+- [ ] Tracking reports and delivery confirmations
+- [ ] Email correspondence from carriers
+- [ ] Screenshots of carrier portals
+- [ ] Shipping labels and receipts

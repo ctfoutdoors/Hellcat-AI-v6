@@ -217,3 +217,253 @@ export async function getCaseActivities(caseId: number) {
     .where(eq(caseActivities.caseId, caseId))
     .orderBy(desc(caseActivities.createdAt));
 }
+
+
+// ==================== PHASE 4: AI DOCUMENT EXTRACTION ====================
+
+import { invokeLLM } from "./_core/llm";
+
+interface DocumentExtractionInput {
+  fileName: string;
+  fileType: string;
+  fileData: string; // base64 encoded
+}
+
+interface ExtractedCaseData {
+  title?: string;
+  description?: string;
+  caseType?: string;
+  carrier?: string;
+  trackingNumber?: string;
+  claimAmount?: string;
+  priority?: string;
+  confidence: Record<string, number>;
+}
+
+export async function extractCaseDataFromDocument(
+  input: DocumentExtractionInput,
+  userId: number
+): Promise<ExtractedCaseData & { extractionId: number }> {
+  try {
+    // Prepare the prompt for LLM
+    const systemPrompt = `You are an AI assistant specialized in extracting carrier dispute claim information from documents.
+Extract the following information from carrier documents (invoices, tracking reports, emails, screenshots):
+
+1. **Title**: A concise case title (e.g., "FedEx Late Delivery - Order #12345")
+2. **Description**: Detailed description of the issue
+3. **Case Type**: One of: "adjustments", "damages", "sla", "lost_package", "billing_dispute", "refund_request"
+4. **Carrier**: One of: "fedex", "ups", "usps", "dhl", "other"
+5. **Tracking Number**: The shipment tracking number
+6. **Claim Amount**: Dollar amount being claimed (number only, no $ sign)
+7. **Priority**: One of: "low", "medium", "high", "urgent"
+
+Return ONLY a JSON object with this exact structure:
+{
+  "title": "extracted title",
+  "description": "extracted description",
+  "caseType": "one of the case types",
+  "carrier": "one of the carriers",
+  "trackingNumber": "tracking number",
+  "claimAmount": "amount as number",
+  "priority": "priority level",
+  "confidence": {
+    "title": 0.95,
+    "description": 0.90,
+    "caseType": 0.85,
+    "carrier": 0.95,
+    "trackingNumber": 0.98,
+    "claimAmount": 0.90,
+    "priority": 0.70
+  }
+}
+
+Confidence scores should be between 0 and 1. If a field cannot be extracted, omit it from the response.`;
+
+    // Determine content type for LLM
+    let content: any[];
+    if (input.fileType.startsWith('image/')) {
+      // For images, send as image_url
+      content = [
+        {
+          type: "text",
+          text: `Extract carrier dispute claim information from this document (${input.fileName}).`
+        },
+        {
+          type: "image_url",
+          image_url: {
+            url: input.fileData,
+            detail: "high"
+          }
+        }
+      ];
+    } else if (input.fileType === 'application/pdf') {
+      // For PDFs, send as file_url
+      content = [
+        {
+          type: "text",
+          text: `Extract carrier dispute claim information from this PDF document (${input.fileName}).`
+        },
+        {
+          type: "file_url",
+          file_url: {
+            url: input.fileData,
+            mime_type: "application/pdf"
+          }
+        }
+      ];
+    } else {
+      throw new Error(`Unsupported file type: ${input.fileType}`);
+    }
+
+    // Call LLM with structured output
+    const response = await invokeLLM({
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: content as any }
+      ],
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "case_extraction",
+          strict: true,
+          schema: {
+            type: "object",
+            properties: {
+              title: { type: "string", description: "Case title" },
+              description: { type: "string", description: "Detailed description" },
+              caseType: { 
+                type: "string", 
+                enum: ["adjustments", "damages", "sla", "lost_package", "billing_dispute", "refund_request"],
+                description: "Type of case"
+              },
+              carrier: { 
+                type: "string", 
+                enum: ["fedex", "ups", "usps", "dhl", "other"],
+                description: "Carrier name"
+              },
+              trackingNumber: { type: "string", description: "Tracking number" },
+              claimAmount: { type: "string", description: "Claim amount as number string" },
+              priority: { 
+                type: "string", 
+                enum: ["low", "medium", "high", "urgent"],
+                description: "Priority level"
+              },
+              confidence: {
+                type: "object",
+                properties: {
+                  title: { type: "number" },
+                  description: { type: "number" },
+                  caseType: { type: "number" },
+                  carrier: { type: "number" },
+                  trackingNumber: { type: "number" },
+                  claimAmount: { type: "number" },
+                  priority: { type: "number" }
+                },
+                required: [],
+                additionalProperties: false
+              }
+            },
+            required: ["confidence"],
+            additionalProperties: false
+          }
+        }
+      }
+    });
+
+    // Parse the response
+    const messageContent = response.choices[0].message.content;
+    if (!messageContent) {
+      throw new Error("No content in LLM response");
+    }
+
+    // Handle content as string or array
+    const content_text = typeof messageContent === 'string' 
+      ? messageContent 
+      : JSON.stringify(messageContent);
+
+    const extractedData: ExtractedCaseData = JSON.parse(content_text);
+
+    // Ensure confidence object exists
+    if (!extractedData.confidence) {
+      extractedData.confidence = {};
+    }
+
+    // Save extraction history for learning
+    const extractionId = await saveExtractionHistory({
+      userId,
+      fileName: input.fileName,
+      fileType: input.fileType,
+      extractedData: JSON.stringify(extractedData),
+      confidenceScores: JSON.stringify(extractedData.confidence),
+    });
+
+    return { ...extractedData, extractionId };
+  } catch (error) {
+    console.error("[AI Extraction] Error:", error);
+    throw new Error(`Failed to extract data from document: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+
+// ==================== AI LEARNING SYSTEM ====================
+
+import { extractionHistory, InsertExtractionHistory } from "../drizzle/schema";
+
+/**
+ * Save extraction history for learning purposes
+ */
+export async function saveExtractionHistory(
+  data: InsertExtractionHistory
+): Promise<number> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  const result = await db.insert(extractionHistory).values(data);
+  return Number(result[0].insertId);
+}
+
+/**
+ * Update extraction history with final user-corrected data
+ */
+export async function updateExtractionFeedback(
+  id: number,
+  finalData: any,
+  wasModified: boolean
+): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  await db
+    .update(extractionHistory)
+    .set({
+      finalData: JSON.stringify(finalData),
+      wasModified: wasModified ? 1 : 0,
+    })
+    .where(eq(extractionHistory.id, id));
+}
+
+/**
+ * Get extraction accuracy stats for monitoring
+ */
+export async function getExtractionStats(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    return { total: 0, accepted: 0, modified: 0, accuracy: 0 };
+  }
+
+  const results = await db
+    .select()
+    .from(extractionHistory)
+    .where(eq(extractionHistory.userId, userId));
+
+  const total = results.length;
+  const accepted = results.filter((r) => r.wasModified === 0).length;
+  const modified = results.filter((r) => r.wasModified === 1).length;
+  const accuracy = total > 0 ? (accepted / total) * 100 : 0;
+
+  return { total, accepted, modified, accuracy };
+}
