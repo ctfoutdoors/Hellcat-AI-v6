@@ -1,9 +1,0 @@
-{
-  "query": "CREATE TABLE IF NOT EXISTS dispute_letters (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  caseId INT NOT NULL,\n  templateId INT,\n  version INT DEFAULT 1 NOT NULL,\n  content TEXT NOT NULL,\n  status ENUM('draft', 'review', 'sent', 'archived') DEFAULT 'draft' NOT NULL,\n  sentAt TIMESTAMP NULL,\n  generatedBy VARCHAR(50) DEFAULT 'ai' NOT NULL,\n  createdBy INT NOT NULL,\n  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,\n  INDEX case_idx (caseId)\n)",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user tzGyVcj9oHnaUv9.ef191399657a --database 829qMWRgSL9DBCdhNg3A44 --execute CREATE TABLE IF NOT EXISTS dispute_letters (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  caseId INT NOT NULL,\n  templateId INT,\n  version INT DEFAULT 1 NOT NULL,\n  content TEXT NOT NULL,\n  status ENUM('draft', 'review', 'sent', 'archived') DEFAULT 'draft' NOT NULL,\n  sentAt TIMESTAMP NULL,\n  generatedBy VARCHAR(50) DEFAULT 'ai' NOT NULL,\n  createdBy INT NOT NULL,\n  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,\n  INDEX case_idx (caseId)\n)",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 184
-}

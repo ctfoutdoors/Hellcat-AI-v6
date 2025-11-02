@@ -140,44 +140,6 @@ export const appRouter = router({
       .mutation(async ({ input, ctx }) => {
         return await db.extractCaseDataFromDocument(input, ctx.user.id);
       }),
-
-    // Phase 5: AI Dispute Letter Generation
-    generateLetter: protectedProcedure
-      .input(z.object({ caseId: z.number() }))
-      .mutation(async ({ input, ctx }) => {
-        return await db.generateDisputeLetter(input.caseId, ctx.user.id);
-      }),
-
-    getLetters: protectedProcedure
-      .input(z.object({ caseId: z.number() }))
-      .query(async ({ input }) => {
-        return await db.getCaseLetters(input.caseId);
-      }),
-
-    getLetter: protectedProcedure
-      .input(z.object({ letterId: z.number() }))
-      .query(async ({ input }) => {
-        return await db.getLetterById(input.letterId);
-      }),
-
-    updateLetter: protectedProcedure
-      .input(z.object({
-        letterId: z.number(),
-        content: z.string().optional(),
-        status: z.enum(["draft", "review", "sent", "archived"]).optional(),
-      }))
-      .mutation(async ({ input }) => {
-        const { letterId, ...updates } = input;
-        await db.updateLetter(letterId, updates);
-        return { success: true };
-      }),
-
-    markLetterSent: protectedProcedure
-      .input(z.object({ letterId: z.number() }))
-      .mutation(async ({ input }) => {
-        await db.markLetterAsSent(input.letterId);
-        return { success: true };
-      }),
   }),
 });
 

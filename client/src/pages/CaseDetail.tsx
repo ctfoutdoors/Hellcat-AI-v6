@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   AlertCircle
 } from "lucide-react";
-import DisputeLetterSection from "@/components/DisputeLetterSection";
 
 export default function CaseDetail() {
   const { id } = useParams();
@@ -347,9 +346,6 @@ export default function CaseDetail() {
               </Button>
             </CardContent>
           </Card>
-
-          {/* Dispute Letters */}
-          <DisputeLetterSection caseId={parseInt(id!)} />
 
           {/* Activity Timeline */}
           <Card>
