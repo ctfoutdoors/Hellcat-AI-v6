@@ -1,0 +1,11 @@
+DROP TABLE IF EXISTS web_sources;
+DROP TABLE IF EXISTS scraping_sessions;
+DROP TABLE IF EXISTS people;
+DROP TABLE IF EXISTS monitoring_jobs;
+DROP TABLE IF EXISTS leads;
+DROP TABLE IF EXISTS documents;
+DROP TABLE IF EXISTS competitors;
+DROP TABLE IF EXISTS companies;
+DROP TABLE IF EXISTS ai_analyses;
+DROP TABLE IF EXISTS alerts;
+DROP TABLE IF EXISTS linkedin_profiles;

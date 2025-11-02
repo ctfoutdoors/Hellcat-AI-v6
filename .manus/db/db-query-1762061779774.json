@@ -1,0 +1,9 @@
+{
+  "query": "DROP TABLE IF EXISTS products; DROP TABLE IF EXISTS web_sources, scraping_sessions, people, monitoring_jobs, leads, documents, competitors, companies, ai_analyses, alerts, linkedin_profiles",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user tzGyVcj9oHnaUv9.ef191399657a --database 829qMWRgSL9DBCdhNg3A44 --execute DROP TABLE IF EXISTS products; DROP TABLE IF EXISTS web_sources, scraping_sessions, people, monitoring_jobs, leads, documents, competitors, companies, ai_analyses, alerts, linkedin_profiles",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 3381
+}

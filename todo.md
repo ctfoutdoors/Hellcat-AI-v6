@@ -150,3 +150,99 @@
 - [x] Fixed malformed CSS selectors ([data-t.theme-blue → [data-theme="blue"])
 - [x] Check if CSS theme classes are properly defined
 - [x] Verify theme attribute is being set on document root
+
+
+## Phase 2: Complete Database Schema (59 Tables)
+
+**Status**: Schema designed and ready for migration. All TypeScript errors resolved.
+
+### Core Case Management Tables
+- [x] cases - Main case/dispute records with status tracking
+- [ ] case_documents - All files and evidence attached to cases
+- [ ] case_notes - Timeline notes and updates
+- [ ] case_activities - Activity log for audit trail
+- [ ] case_templates - Reusable case templates
+- [ ] dispute_letters - Generated dispute letters with versions
+
+### Shipment & Order Tables
+- [ ] shipments - Core shipment data from carriers
+- [ ] orders - Order data from ShipStation/WooCommerce
+- [ ] tracking_events - Detailed tracking history
+- [ ] delivery_guarantees - Service guarantee tracking
+- [ ] shipment_audits - Automated audit results
+- [ ] discrepancies - Detected billing/service issues
+
+### Carrier & Service Tables
+- [ ] carriers - FedEx, UPS, USPS, DHL data
+- [ ] carrier_services - Service types and guarantees
+- [ ] carrier_terms - Terms of service versions
+- [ ] carrier_rate_cards - Pricing structures
+- [ ] carrier_accounts - Multi-account management
+
+### Financial Tables
+- [ ] invoices - Carrier invoices
+- [ ] invoice_line_items - Detailed charges
+- [ ] refunds - Refund requests and status
+- [ ] payments - Payment tracking
+- [ ] cost_analysis - Cost breakdown analytics
+
+### Inventory & Product Tables
+- [ ] products - Product catalog with dimensions
+- [ ] product_dimensions - Standard dimension references
+- [ ] inventory_levels - Stock tracking
+- [ ] purchase_orders - PO management
+- [ ] po_line_items - PO details
+- [ ] receiving_logs - Receiving history
+- [ ] sku_mappings - AI-learned SKU associations
+
+### CRM Tables
+- [ ] contacts - People contacts
+- [ ] companies - Company/organization records
+- [ ] deals - Sales pipeline
+- [ ] crm_activities - CRM interaction log
+- [ ] crm_notes - Contact/company notes
+
+### AI & Knowledge Base Tables
+- [ ] ai_knowledge_base - Segmented knowledge (admin/legal/case/precedent)
+- [ ] ai_conversations - Chat history with context
+- [ ] ai_actions - AI-executed actions log
+- [ ] case_precedents - Historical case outcomes
+- [ ] success_predictions - AI probability scores
+- [ ] ai_recommendations - Proactive suggestions
+
+### Integration & Sync Tables
+- [ ] integration_configs - API credentials vault
+- [ ] sync_logs - Data sync history
+- [ ] webhook_events - Incoming webhooks
+- [ ] api_requests - Outbound API log
+- [ ] data_sources - Source attribution tracking
+
+### Document & Template Tables
+- [ ] document_templates - Letter templates with letterhead
+- [ ] document_versions - Template version history
+- [ ] generated_documents - Final output documents
+- [ ] reference_documents - Permanent proof documents (Yazoo doc)
+
+### Monitoring & Alerts Tables
+- [ ] monitoring_rules - Automated check rules
+- [ ] alerts - System-generated alerts
+- [ ] notifications - User notifications
+- [ ] email_monitoring - Gmail integration tracking
+
+### Voice & Audio Tables
+- [ ] voice_commands - 80+ command definitions
+- [ ] voice_recordings - Audio recordings
+- [ ] transcriptions - Speech-to-text results
+- [ ] voice_actions - Command execution log
+
+### User & Security Tables
+- [ ] user_roles - Admin/user role definitions
+- [ ] user_permissions - Granular permissions
+- [ ] audit_logs - Complete audit trail
+- [ ] credentials_vault - Encrypted API keys
+
+### Analytics & Reporting Tables
+- [ ] reports - Saved report definitions
+- [ ] report_schedules - Automated report runs
+- [ ] metrics - KPI tracking
+- [ ] dashboards - Custom dashboard configs

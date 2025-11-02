@@ -1,0 +1,8 @@
+{
+  "query": "DROP TABLE IF EXISTS web_sources, scraping_sessions, people, monitoring_jobs, leads, documents, competitors, companies, ai_analyses, alerts, linkedin_profiles",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user tzGyVcj9oHnaUv9.ef191399657a --database 829qMWRgSL9DBCdhNg3A44 --execute DROP TABLE IF EXISTS web_sources, scraping_sessions, people, monitoring_jobs, leads, documents, competitors, companies, ai_analyses, alerts, linkedin_profiles",
+  "returncode": 1,
+  "logs": [
+    "ERROR 3730 (HY000) at line 1: Cannot drop table 'competitors' referenced by a foreign key constraint 'products_competitorId_competitors_id_fk' on table 'products'."
+  ]
+}
