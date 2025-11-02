@@ -22,6 +22,9 @@ import * as db from "./db";
  * - Phase 12: Analytics & reporting routers
  */
 
+import { createShipStationClient } from './integrations/shipstation';
+import { monitorCarrierEmails, getGmailMonitoringStatus } from './integrations/gmail';
+
 export const appRouter = router({
   system: systemRouter,
   auth: router({
@@ -35,6 +38,51 @@ export const appRouter = router({
     }),
   }),
 
+  // Gmail Monitoring
+  gmail: router({
+    monitorEmails: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        const exceptions = await monitorCarrierEmails(7);
+        const created = await db.createCasesFromGmailExceptions(exceptions);
+        
+        return {
+          success: true,
+          casesCreated: created.length,
+          exceptionsFound: exceptions.length,
+        };
+      }),
+      
+    getStatus: protectedProcedure
+      .query(async () => {
+        return await getGmailMonitoringStatus();
+      }),
+  }),
+  
+  // ShipStation Integration
+  shipstation: router({
+    syncOrders: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        const client = createShipStationClient();
+        if (!client) {
+          throw new Error('ShipStation not configured');
+        }
+        
+        const exceptions = await client.detectExceptions(30);
+        const created = await db.syncShipStationOrders(exceptions);
+        
+        return {
+          success: true,
+          casesCreated: created.length,
+          exceptions: exceptions.length,
+        };
+      }),
+      
+    getStatus: protectedProcedure
+      .query(async () => {
+        return await db.getShipStationSyncStatus();
+      }),
+  }),
+  
   // Phase 3: Cases Module
   cases: router({
     list: protectedProcedure
@@ -81,14 +129,15 @@ export const appRouter = router({
         id: z.number(),
         title: z.string().optional(),
         description: z.string().optional(),
-        status: z.string().optional(),
+        carrier: z.string().optional(),
+        trackingNumber: z.string().optional(),
+        claimAmount: z.number().optional(),
         priority: z.string().optional(),
-        claimAmount: z.string().optional(),
-        recoveredAmount: z.string().optional(),
+        caseType: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
         const { id, ...updates } = input;
-        return await db.updateCase(id, updates as any);
+        return await db.updateCase(id, updates);
       }),
 
     updateStatus: protectedProcedure

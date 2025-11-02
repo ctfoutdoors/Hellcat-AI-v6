@@ -409,3 +409,32 @@
 - [ ] Implement save/cancel buttons
 - [ ] Show success/error messages
 - [ ] Update case activities log when fields are edited
+
+
+## Current Work: Next 3 Features
+
+### Feature 1: Edit Mode for Case Fields
+- [x] Add edit button to Case Detail page
+- [x] Implement inline editing for title, description, carrier, tracking number
+- [x] Add validation for required fields
+- [x] Show save/cancel buttons when editing
+- [x] Update case via tRPC mutation
+- [x] Show success/error toast messages
+
+### Feature 2: ShipStation Integration
+- [x] Add ShipStation API credentials to secrets
+- [x] Create shipstation integration module in server
+- [x] Implement order sync endpoint
+- [x] Auto-create cases from delivery exceptions
+- [x] Sync tracking numbers and customer info
+- [ ] Add ShipStation settings page to UI (future)
+- [x] Show sync status and last sync time
+
+### Feature 3: Gmail Monitoring
+- [x] Set up Gmail API integration using MCP
+- [x] Monitor inbox for carrier emails (UPS, FedEx, USPS, DHL)
+- [x] Extract tracking updates from emails
+- [x] Detect delivery issues and exceptions
+- [x] Auto-create cases from problem notifications
+- [ ] Add Gmail settings page to configure monitoring (future)
+- [x] Show email processing status

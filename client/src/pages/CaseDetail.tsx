@@ -17,6 +17,8 @@ import {
   CheckCircle2,
   AlertCircle
 } from "lucide-react";
+import { EditableField } from "@/components/EditableField";
+import { toast } from "sonner";
 
 export default function CaseDetail() {
   const { id } = useParams();
@@ -48,6 +50,13 @@ export default function CaseDetail() {
   });
   
   const updateStatusMutation = trpc.cases.updateStatus.useMutation({
+    onSuccess: () => {
+      utils.cases.get.invalidate({ id: parseInt(id!) });
+      utils.cases.getActivities.invalidate({ caseId: parseInt(id!) });
+    }
+  });
+  
+  const updateCaseMutation = trpc.cases.update.useMutation({
     onSuccess: () => {
       utils.cases.get.invalidate({ id: parseInt(id!) });
       utils.cases.getActivities.invalidate({ caseId: parseInt(id!) });
@@ -160,28 +169,73 @@ export default function CaseDetail() {
               <CardTitle>Case Information</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div>
-                <div className="text-sm font-medium text-muted-foreground mb-1">Description</div>
-                <p className="text-sm">{caseData.description}</p>
-              </div>
+              <EditableField
+                label="Title"
+                value={caseData.title}
+                onSave={async (value) => {
+                  await updateCaseMutation.mutateAsync({ id: caseData.id, title: value });
+                  toast.success("Title updated");
+                }}
+              />
+              
+              <EditableField
+                label="Description"
+                value={caseData.description || ""}
+                type="textarea"
+                onSave={async (value) => {
+                  await updateCaseMutation.mutateAsync({ id: caseData.id, description: value });
+                  toast.success("Description updated");
+                }}
+              />
 
               <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <div className="text-sm font-medium text-muted-foreground mb-1">Carrier</div>
-                  <div className="text-sm font-semibold">{caseData.carrier?.toUpperCase() || 'N/A'}</div>
-                </div>
-                <div>
-                  <div className="text-sm font-medium text-muted-foreground mb-1">Case Type</div>
-                  <div className="text-sm font-semibold">{caseData.caseType.replace(/_/g, ' ').toUpperCase()}</div>
-                </div>
-                <div>
-                  <div className="text-sm font-medium text-muted-foreground mb-1">Tracking Number</div>
-                  <div className="text-sm font-mono">{caseData.trackingNumber}</div>
-                </div>
-                <div>
-                  <div className="text-sm font-medium text-muted-foreground mb-1">Claim Amount</div>
-                  <div className="text-sm font-semibold">${parseFloat(caseData.claimAmount as any).toFixed(2)}</div>
-                </div>
+                <EditableField
+                  label="Carrier"
+                  value={caseData.carrier?.toUpperCase() || "N/A"}
+                  type="select"
+                  options={[
+                    { value: "ups", label: "UPS" },
+                    { value: "fedex", label: "FedEx" },
+                    { value: "usps", label: "USPS" },
+                    { value: "dhl", label: "DHL" },
+                  ]}
+                  onSave={async (value) => {
+                    await updateCaseMutation.mutateAsync({ id: caseData.id, carrier: value });
+                    toast.success("Carrier updated");
+                  }}
+                />
+                <EditableField
+                  label="Case Type"
+                  value={caseData.caseType.replace(/_/g, ' ').toUpperCase()}
+                  type="select"
+                  options={[
+                    { value: "sla_violations", label: "SLA Violations" },
+                    { value: "damage_claims", label: "Damage Claims" },
+                    { value: "lost_packages", label: "Lost Packages" },
+                    { value: "billing_disputes", label: "Billing Disputes" },
+                  ]}
+                  onSave={async (value) => {
+                    await updateCaseMutation.mutateAsync({ id: caseData.id, caseType: value });
+                    toast.success("Case type updated");
+                  }}
+                />
+                <EditableField
+                  label="Tracking Number"
+                  value={caseData.trackingNumber}
+                  onSave={async (value) => {
+                    await updateCaseMutation.mutateAsync({ id: caseData.id, trackingNumber: value });
+                    toast.success("Tracking number updated");
+                  }}
+                />
+                <EditableField
+                  label="Claim Amount"
+                  value={`$${parseFloat(caseData.claimAmount as any).toFixed(2)}`}
+                  onSave={async (value) => {
+                    const amount = parseFloat(value.replace('$', ''));
+                    await updateCaseMutation.mutateAsync({ id: caseData.id, claimAmount: amount });
+                    toast.success("Claim amount updated");
+                  }}
+                />
               </div>
 
               {(caseData.recoveredAmount && parseFloat(caseData.recoveredAmount as any) > 0) && (

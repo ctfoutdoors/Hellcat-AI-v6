@@ -518,3 +518,107 @@ export async function getCaseDocuments(caseId: number) {
     .where(eq(caseDocuments.caseId, caseId))
     .orderBy(desc(caseDocuments.createdAt));
 }
+
+
+// ==================== SHIPSTATION INTEGRATION ====================
+
+export async function syncShipStationOrders(exceptions: any[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const createdCases = [];
+
+  for (const exception of exceptions) {
+    const { order, exceptionType, severity } = exception;
+
+    // Check if case already exists for this order
+    const existing = await db.select()
+      .from(cases)
+      .where(eq(cases.trackingNumber, order.trackingNumber))
+      .limit(1);
+
+    if (existing.length > 0) {
+      continue; // Skip if case already exists
+    }
+
+    // Create new case from exception
+    const caseData: InsertCase = {
+      title: `${exceptionType.replace(/_/g, ' ').toUpperCase()} - Order ${order.orderNumber}`,
+      description: `Automatically detected from ShipStation: ${exceptionType}. Order shipped on ${order.shipDate}.`,
+      caseType: exceptionType === 'late_delivery' ? 'sla_violations' : 'lost_packages',
+      status: 'open',
+      priority: severity,
+      carrier: order.carrierCode?.toLowerCase() || null,
+      trackingNumber: order.trackingNumber,
+      claimAmount: order.items.reduce((sum: number, item: any) => sum + (item.unitPrice * item.quantity), 0).toString(),
+      source: 'shipstation',
+      createdBy: 1, // System user
+    };
+
+    const result = await db.insert(cases).values(caseData);
+    createdCases.push(result);
+  }
+
+  return createdCases;
+}
+
+export async function getShipStationSyncStatus() {
+  // This would track last sync time, errors, etc.
+  // For now, return a placeholder
+  return {
+    lastSync: new Date().toISOString(),
+    status: 'active',
+    casesCreated: 0,
+  };
+}
+
+
+// ==================== GMAIL MONITORING ====================
+
+export async function createCasesFromGmailExceptions(exceptions: any[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const createdCases = [];
+
+  for (const exception of exceptions) {
+    const { carrier, trackingNumber, exceptionType, description } = exception;
+
+    // Check if case already exists for this tracking number
+    const existing = await db.select()
+      .from(cases)
+      .where(eq(cases.trackingNumber, trackingNumber))
+      .limit(1);
+
+    if (existing.length > 0) {
+      continue; // Skip if case already exists
+    }
+
+    // Map exception type to case type
+    const caseTypeMap: Record<string, string> = {
+      late_delivery: 'sla_violations',
+      delivery_exception: 'sla_violations',
+      lost_package: 'lost_packages',
+      damage: 'damage_claims',
+    };
+
+    // Create new case from exception
+    const caseData: InsertCase = {
+      title: `${exceptionType.replace(/_/g, ' ').toUpperCase()} - ${carrier.toUpperCase()}`,
+      description: `Automatically detected from Gmail: ${description}`,
+      caseType: caseTypeMap[exceptionType] || 'sla_violations',
+      status: 'open',
+      priority: 'high',
+      carrier: carrier.toLowerCase(),
+      trackingNumber,
+      claimAmount: '0',
+      source: 'gmail',
+      createdBy: 1, // System user
+    };
+
+    const result = await db.insert(cases).values(caseData);
+    createdCases.push(result);
+  }
+
+  return createdCases;
+}
