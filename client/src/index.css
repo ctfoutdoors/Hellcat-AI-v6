@@ -47,8 +47,8 @@
 }
 
 /* THEME: BLUE (Bloomberg Default) */
-[data-theme="blue"] {
-  --background: 220 15% 6%;
+[data-t.theme-blue {
+  --background: 220 15% 4%;;
   --foreground: 0 0% 98%;
   
   --card: 220 15% 8%;
@@ -90,8 +90,8 @@
 }
 
 /* THEME: DARK GRAY */
-[data-theme="dark"] {
-  --background: 0 0% 5%;
+[da.theme-dark-gray {
+  --background: 0 0% 4%;
   --foreground: 0 0% 98%;
   
   --card: 0 0% 7%;
@@ -132,8 +132,8 @@
 }
 
 /* THEME: NIGHT (Pure Black) */
-[data-theme="night"] {
-  --background: 0 0% 0%;
+[data-th.theme-night {
+  --background: 240 10% 3.9%;
   --foreground: 0 0% 98%;
   
   --card: 0 0% 4%;
@@ -224,7 +224,7 @@
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     font-family: var(--font-primary);
-    font-size: 13px;
+    font-size: var(--font-size-base, 13px);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -233,10 +233,10 @@
     color: hsl(var(--foreground));
     font-weight: 600;
   }
-  h1 { font-size: 18px; }
-  h2 { font-size: 16px; }
-  h3 { font-size: 14px; }
-  h4, h5, h6 { font-size: 13px; }
+  h1 { font-size: var(--font-size-h1, 18px); }
+  h2 { font-size: var(--font-size-h2, 16px); }
+  h3 { font-size: var(--font-size-h3, 14px); }
+  h4, h5, h6 { font-size: var(--font-size-base, 13px); }
   
   /* Monospace for numbers */
   .numeric {
@@ -413,4 +413,34 @@ button:active:not(:disabled), .button:active:not(:disabled) {
   width: 1px;
   background: hsl(var(--border));
   margin: 0 12px;
+}
+
+
+/* FONT SIZE SETTINGS */
+[data-font-size="small"] {
+  --font-size-base: 11px;
+  --font-size-h1: 16px;
+  --font-size-h2: 14px;
+  --font-size-h3: 12px;
+}
+
+[data-font-size="medium"] {
+  --font-size-base: 13px;
+  --font-size-h1: 18px;
+  --font-size-h2: 16px;
+  --font-size-h3: 14px;
+}
+
+[data-font-size="large"] {
+  --font-size-base: 15px;
+  --font-size-h1: 20px;
+  --font-size-h2: 18px;
+  --font-size-h3: 16px;
+}
+
+[data-font-size="extra-large"] {
+  --font-size-base: 17px;
+  --font-size-h1: 24px;
+  --font-size-h2: 20px;
+  --font-size-h3: 18px;
 }

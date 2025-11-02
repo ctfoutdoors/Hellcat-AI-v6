@@ -134,3 +134,12 @@
 - [x] Use direct CSS color assignment instead of @apply
 - [x] Fix dropdown and card text readability
 - [x] Ensure text is visible across all components without breaking UI
+
+
+### Theme & Accessibility Enhancements
+- [x] Add font size customization setting (Small, Medium, Large, Extra Large)
+- [x] Implement "System" theme option that matches OS theme preference
+- [x] Refine dark mode with slightly off-black background (4% lightness instead of pure black)
+- [x] Improve secondary text contrast in dark themes
+- [x] Add CSS variables for responsive font sizing
+- [x] Auto-detect system theme changes in real-time
