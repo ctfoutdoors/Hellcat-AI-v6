@@ -1,203 +1,183 @@
-import { useAuth } from "@/_core/hooks/useAuth";
-import DashboardLayout from "@/components/DashboardLayout";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { trpc } from "@/lib/trpc";
-import { Activity, AlertCircle, AlertTriangle, Badge, Building2, FileText, Globe, Package, Shield, Target, TrendingUp, Users } from "lucide-react";
 import { Link } from "wouter";
+import { FileText, ShoppingCart, Package, BarChart3, Users, Lightbulb, TrendingUp, AlertCircle } from "lucide-react";
 
 export default function Dashboard() {
-  const { user, loading } = useAuth();
-  const { data: leads } = trpc.leads.list.useQuery({ limit: 5 });
-  const { data: alerts } = trpc.alerts.list.useQuery({ unreadOnly: true });
-  const { data: competitors } = trpc.competitors.list.useQuery();
-
-  if (loading) {
-    return <DashboardLayout>Loading...</DashboardLayout>;
-  }
-
-  if (!user) {
-    return <DashboardLayout>Please log in to access the dashboard.</DashboardLayout>;
-  }
-
-  const stats = [
+  const modules = [
     {
-      title: "Active Leads",
-      value: leads?.length || 0,
-      icon: Target,
-      href: "/customer",
-      description: "Qualified prospects",
-    },
-    {
-      title: "Competitors",
-      value: competitors?.length || 0,
-      icon: Building2,
-      href: "/competitor",
-      description: "Being monitored",
-    },
-    {
-      title: "Unread Alerts",
-      value: alerts?.length || 0,
-      icon: AlertCircle,
-      href: "/threat",
-      description: "Requiring attention",
-    },
-    {
-      title: "Intelligence Reports",
-      value: 0,
+      title: "Cases",
+      description: "Carrier dispute management",
       icon: FileText,
-      href: "/market",
-      description: "Generated this week",
-    },
-  ];
-
-  const intelligenceModules = [
-    {
-      title: "Brand Intelligence",
-      description: "Monitor brand reputation and sentiment",
-      icon: Badge,
-      href: "/brand",
+      path: "/cases",
       color: "text-blue-500",
+      bgColor: "bg-blue-500/10",
+      phase: "Phase 3",
     },
     {
-      title: "Competitor Intelligence",
-      description: "Track competitor activities and changes",
-      icon: Activity,
-      href: "/competitor",
-      color: "text-purple-500",
-    },
-    {
-      title: "Product Intelligence",
-      description: "Analyze competitor products and features",
-      icon: Package,
-      href: "/product",
+      title: "Orders",
+      description: "Multi-channel order sync",
+      icon: ShoppingCart,
+      path: "/orders",
       color: "text-green-500",
+      bgColor: "bg-green-500/10",
+      phase: "Phase 6",
     },
     {
-      title: "Market Intelligence",
-      description: "Industry trends and opportunities",
-      icon: Globe,
-      href: "/market",
-      color: "text-cyan-500",
+      title: "Inventory",
+      description: "PO & stock management",
+      icon: Package,
+      path: "/inventory",
+      color: "text-purple-500",
+      bgColor: "bg-purple-500/10",
+      phase: "Phase 8",
     },
     {
-      title: "Customer Intelligence",
-      description: "Lead mining and prospect analysis",
-      icon: Users,
-      href: "/customer",
+      title: "Reports",
+      description: "Analytics & insights",
+      icon: BarChart3,
+      path: "/reports",
       color: "text-orange-500",
+      bgColor: "bg-orange-500/10",
+      phase: "Phase 12",
     },
     {
-      title: "Threat Intelligence",
-      description: "Risk monitoring and early warnings",
-      icon: Shield,
-      href: "/threat",
-      color: "text-red-500",
+      title: "CRM",
+      description: "Customer relationships",
+      icon: Users,
+      path: "/crm/contacts",
+      color: "text-pink-500",
+      bgColor: "bg-pink-500/10",
+      phase: "Phase 9",
+    },
+    {
+      title: "Intelligence",
+      description: "Business intelligence",
+      icon: Lightbulb,
+      path: "/intelligence/brand",
+      color: "text-cyan-500",
+      bgColor: "bg-cyan-500/10",
+      phase: "Active",
     },
   ];
 
   return (
-    <DashboardLayout>
-      <div className="space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Intelligence Dashboard</h1>
-          <p className="text-muted-foreground mt-2">
-            Welcome to Hellcat Intelligence Platform. Comprehensive 360° intelligence across all categories.
-          </p>
-        </div>
+    <div className="space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-4xl font-bold tracking-tight">Hellcat AI V4</h1>
+        <p className="text-muted-foreground mt-2 text-lg">
+          Carrier Dispute Claims Management System
+        </p>
+      </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat) => (
-            <Link key={stat.title} href={stat.href}>
-              <Card className="hover:bg-accent/50 transition-colors cursor-pointer">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-                  <stat.icon className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{stat.value}</div>
-                  <p className="text-xs text-muted-foreground">{stat.description}</p>
-                </CardContent>
-              </Card>
+      {/* Status Banner */}
+      <div className="glass p-6 rounded-lg border-l-4 border-primary">
+        <div className="flex items-start gap-4">
+          <TrendingUp className="text-primary mt-1" size={24} />
+          <div>
+            <h3 className="font-semibold text-lg">Phase 1: Foundation Complete</h3>
+            <p className="text-muted-foreground mt-1">
+              Navigation structure and Bloomberg Terminal theme applied. Ready for Phase 2: Database Schema.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Modules Grid */}
+      <div>
+        <h2 className="text-2xl font-semibold mb-4">System Modules</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {modules.map((module) => (
+            <Link key={module.path} href={module.path}>
+              <a className="glass p-6 rounded-lg hover:bg-secondary/50 transition-all hover:scale-105 hover:shadow-lg block">
+                <div className="flex items-start gap-4">
+                  <div className={`p-3 rounded-lg ${module.bgColor}`}>
+                    <module.icon className={module.color} size={24} />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-lg">{module.title}</h3>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {module.description}
+                    </p>
+                    <span className="inline-block mt-2 text-xs px-2 py-1 rounded-full bg-primary/20 text-primary">
+                      {module.phase}
+                    </span>
+                  </div>
+                </div>
+              </a>
             </Link>
           ))}
         </div>
+      </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Intelligence Categories</CardTitle>
-            <CardDescription>Access all intelligence modules</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {intelligenceModules.map((module) => (
-                <Link key={module.title} href={module.href}>
-                  <div className="flex items-start gap-4 p-4 rounded-lg border hover:bg-accent/50 transition-colors cursor-pointer">
-                    <div className="p-2 rounded-lg bg-primary/10">
-                      <module.icon className={`h-6 w-6 ${module.color}`} />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold">{module.title}</h3>
-                      <p className="text-sm text-muted-foreground mt-1">{module.description}</p>
-                    </div>
-                  </div>
-                </Link>
-              ))}
+      {/* Implementation Roadmap */}
+      <div>
+        <h2 className="text-2xl font-semibold mb-4">Implementation Roadmap</h2>
+        <div className="glass p-6 rounded-lg space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-sm font-bold">
+              ✓
             </div>
-          </CardContent>
-        </Card>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Leads</CardTitle>
-              <CardDescription>Latest prospects added to the system</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {leads && leads.length > 0 ? (
-                <div className="space-y-4">
-                  {leads.map((lead) => (
-                    <div key={lead.id} className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">{lead.source}</p>
-                        <p className="text-sm text-muted-foreground">
-                          Score: {lead.aiScore || "Not analyzed"}
-                        </p>
-                      </div>
-                      <div className="text-sm text-muted-foreground">{lead.status}</div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">No leads yet. Start mining!</p>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Alerts</CardTitle>
-              <CardDescription>Latest intelligence updates</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {alerts && alerts.length > 0 ? (
-                <div className="space-y-4">
-                  {alerts.slice(0, 5).map((alert) => (
-                    <div key={alert.id} className="flex items-start gap-3">
-                      <AlertTriangle className="h-5 w-5 text-primary mt-0.5" />
-                      <div className="flex-1">
-                        <p className="font-medium text-sm">{alert.title}</p>
-                        <p className="text-xs text-muted-foreground">{alert.message}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">No new alerts</p>
-              )}
-            </CardContent>
-          </Card>
+            <div>
+              <p className="font-medium">Phase 1: Foundation & Navigation</p>
+              <p className="text-sm text-muted-foreground">Complete</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-sm font-bold">
+              2
+            </div>
+            <div>
+              <p className="font-medium">Phase 2: Database Schema (59 tables)</p>
+              <p className="text-sm text-muted-foreground">Next</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 opacity-50">
+            <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-sm font-bold">
+              3
+            </div>
+            <div>
+              <p className="font-medium">Phase 3-15: Core Modules</p>
+              <p className="text-sm text-muted-foreground">Upcoming</p>
+            </div>
+          </div>
         </div>
       </div>
-    </DashboardLayout>
+
+      {/* Quick Stats */}
+      <div>
+        <h2 className="text-2xl font-semibold mb-4">System Overview</h2>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="glass p-4 rounded-lg">
+            <p className="text-sm text-muted-foreground">Total Phases</p>
+            <p className="text-3xl font-bold mt-1">15</p>
+          </div>
+          <div className="glass p-4 rounded-lg">
+            <p className="text-sm text-muted-foreground">Database Tables</p>
+            <p className="text-3xl font-bold mt-1">59</p>
+          </div>
+          <div className="glass p-4 rounded-lg">
+            <p className="text-sm text-muted-foreground">Voice Commands</p>
+            <p className="text-3xl font-bold mt-1">80+</p>
+          </div>
+          <div className="glass p-4 rounded-lg">
+            <p className="text-sm text-muted-foreground">Integrations</p>
+            <p className="text-3xl font-bold mt-1">7</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Info Box */}
+      <div className="glass p-6 rounded-lg border-l-4 border-blue-500">
+        <div className="flex items-start gap-4">
+          <AlertCircle className="text-blue-500 mt-1" size={24} />
+          <div>
+            <h3 className="font-semibold text-lg">Development in Progress</h3>
+            <p className="text-muted-foreground mt-1">
+              This system is being built incrementally following a 15-phase roadmap. Each module will be fully functional as it's completed. Navigate through the sidebar to explore available sections.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

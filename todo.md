@@ -1,107 +1,100 @@
-# Hellcat Intelligence Platform - TODO
+# Hellcat AI V4 - Implementation Tracker
 
-## Database Schema & Models
-- [x] Design and implement leads table with AI scoring fields
-- [x] Design and implement companies table for organization intelligence
-- [x] Design and implement people table for industry "who's who"
-- [x] Design and implement competitors table for monitoring
-- [x] Design and implement products table for competitor products
-- [x] Design and implement documents table for articles/content
-- [x] Design and implement monitoring_jobs table for scheduled tasks
-- [x] Design and implement alerts table for notifications
-- [x] Design and implement scraping_sessions table for audit trail
-- [x] Design and implement ai_analyses table for caching AI insights
-- [x] Design and implement web_sources table for scraping targets
+## PHASE 1: Foundation & Navigation Structure (Days 1-2)
+**Checkpoint 1: Navigation Structure**
 
-## Backend API Infrastructure
-- [x] Create AI service integration layer with OpenAI
-- [x] Build web scraping service with Puppeteer
-- [x] Implement proxy rotation and anti-detection measures
-- [x] Build database query helpers for all tables
-- [x] Create tRPC routers for leads management
-- [x] Create tRPC routers for competitor intelligence
-- [x] Create tRPC routers for people database
-- [x] Create tRPC routers for document management
-- [x] Create tRPC routers for monitoring configuration
-- [x] Create tRPC routers for scraping jobs
-- [x] Create tRPC routers for AI analysis
-- [ ] Create background job queue system with scheduling
+### Tasks
+- [ ] Update theme to Bloomberg Terminal style (dark + ShipStation green)
+- [ ] Create comprehensive navigation structure with all modules
+- [ ] Build new DashboardLayout with collapsible menus
+- [ ] Migrate Intelligence module to submenu
+- [ ] Create placeholder pages for all sections
+- [ ] Update App.tsx with new routing
+- [ ] Test navigation on desktop and mobile
+- [ ] Verify theme consistency across all pages
 
-## Lead Mining Module
-- [x] Build lead scraping engine with multi-source support
-- [x] Implement AI-powered lead scoring system
-- [x] Create lead enrichment pipeline
-- [ ] Build smart deduplication logic
-- [ ] Implement lead export functionality
+### Deliverables
+- [ ] Complete navigation visible with all modules
+- [ ] Bloomberg Terminal theme applied
+- [ ] Intelligence integrated as Module 7
+- [ ] All placeholder pages accessible
+- [ ] Mobile responsive navigation
 
-## Competitor Monitoring Module
-- [x] Build competitor website monitoring system
-- [x] Implement change detection algorithm
-- [x] Create product catalog scraper
-- [x] Build AI-powered change analysis
-- [x] Implement alert generation for competitor moves
+---
 
-## Document Intelligence Module
-- [x] Build document/article scraper
-- [x] Implement AI summarization pipeline
-- [ ] Create semantic search with embeddings
-- [x] Build document categorization system
-- [ ] Implement knowledge graph generation
+## PHASE 2: Complete Database Schema (Days 3-4)
+**Status: Not Started**
 
-## People Intelligence Module
-- [x] Build LinkedIn profile scraper
-- [x] Implement people database with career tracking
-- [x] Create AI-powered background analysis
-- [ ] Build network mapping visualization
-- [ ] Implement relationship graph generation
+---
 
-## Continuous Monitoring System
-- [ ] Build job scheduler with cron-like functionality
-- [ ] Implement monitoring job executor
-- [ ] Create event detection system
-- [ ] Build proactive alert engine
-- [ ] Implement audit trail logging
+## PHASE 3: Cases Module Core (Days 5-8)
+**Status: Not Started**
 
-## Frontend Dashboard
-- [x] Design and implement main dashboard layout
-- [x] Build leads management interface
-- [x] Create competitor monitoring dashboard
-- [x] Build document library interface
-- [x] Create people intelligence directory
-- [x] Build monitoring control center
-- [ ] Implement AI assistant chat interface
-- [ ] Create data visualization components
-- [ ] Build export and reporting features
+---
 
-## AI Integration
-- [x] Implement lead analysis prompts
-- [x] Create competitor intelligence prompts
-- [x] Build document summarization prompts
-- [x] Implement people analysis prompts
-- [x] Create alert generation prompts
-- [x] Build natural language query interface
+## PHASE 4: Evidence Upload & OCR (Days 9-11)
+**Status: Not Started**
 
-## Testing & Deployment
-- [x] Test scraping engine with real websites
-- [x] Validate AI analysis quality
-- [ ] Test monitoring system reliability
-- [x] Performance optimization
-- [x] Security audit
-- [x] Create user documentation
-- [ ] Save deployment checkpoint
+---
 
+## PHASE 5: AI Dispute Letter Generation (Days 12-14)
+**Status: Not Started**
 
-## Progress Update
-Backend infrastructure phase completed - AI service, scraping service, database helpers, and tRPC routers are now operational.
+---
+
+## PHASE 6: ShipStation Integration (Days 15-18)
+**Status: Not Started**
+
+---
+
+## PHASE 7: Gmail Monitoring (Days 19-21)
+**Status: Not Started**
+
+---
+
+## PHASE 8: PO/Inventory Management (Days 22-26)
+**Status: Not Started**
+
+---
+
+## PHASE 9: CRM System (Days 27-31)
+**Status: Not Started**
+
+---
+
+## PHASE 10: AI Predictions & Prescriptions (Days 32-35)
+**Status: Not Started**
+
+---
+
+## PHASE 11: Voice Commands (Days 36-38)
+**Status: Not Started**
+
+---
+
+## PHASE 12: Analytics & Reporting (Days 39-41)
+**Status: Not Started**
+
+---
+
+## PHASE 13: Multi-Channel Integration (Days 42-43)
+**Status: Not Started**
+
+---
+
+## PHASE 14: Performance Optimization (Days 44-45)
+**Status: Not Started**
+
+---
+
+## PHASE 15: Polish & Documentation (Day 46)
+**Status: Not Started**
 
 
-## Navigation Restructuring (New Request)
-- [x] Redesign sidebar navigation with intelligence categories
-- [x] Create Brand Intelligence page
-- [x] Create Competitor Intelligence page (migrate existing competitor data)
-- [x] Create Product Intelligence page
-- [x] Create Market Intelligence page
-- [x] Create Customer Intelligence page
-- [x] Create Threat Intelligence page
-- [x] Update routing in App.tsx
-- [x] Migrate existing functionality to new structure
+### New Request: Theme Switcher
+- [x] Implement 4 switchable themes (Blue, Dark Gray, Night, Light)
+- [x] Add theme dropdown in bottom left of sidebar
+- [x] Update CSS with theme-specific color variables
+- [x] Persist theme selection in localStorage
+- [x] Apply brand guide design specifications
+- [x] Fix nested anchor tag error in navigation

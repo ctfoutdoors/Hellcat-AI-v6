@@ -3,9 +3,19 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import DashboardLayout from "./components/DashboardLayout";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
+import Cases from "./pages/Cases";
+import Orders from "./pages/Orders";
+import Inventory from "./pages/Inventory";
+import PurchaseOrders from "./pages/PurchaseOrders";
+import Receiving from "./pages/Receiving";
+import Reports from "./pages/Reports";
+import CRMContacts from "./pages/CRMContacts";
+import CRMCompanies from "./pages/CRMCompanies";
+import CRMDeals from "./pages/CRMDeals";
+import Settings from "./pages/Settings";
 import BrandIntelligence from "./pages/BrandIntelligence";
 import CompetitorIntelligence from "./pages/CompetitorIntelligence";
 import ProductIntelligence from "./pages/ProductIntelligence";
@@ -15,25 +25,59 @@ import ThreatIntelligence from "./pages/ThreatIntelligence";
 
 function Router() {
   return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/dashboard"} component={Dashboard} />
-      <Route path={"/brand"} component={BrandIntelligence} />
-      <Route path={"/competitor"} component={CompetitorIntelligence} />
-      <Route path={"/product"} component={ProductIntelligence} />
-      <Route path={"/market"} component={MarketIntelligence} />
-      <Route path={"/customer"} component={CustomerIntelligence} />
-      <Route path={"/threat"} component={ThreatIntelligence} />
-      <Route path={"/404"} component={NotFound} />
-      <Route component={NotFound} />
-    </Switch>
+    <DashboardLayout>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        
+        {/* Cases Module */}
+        <Route path="/cases" component={Cases} />
+        <Route path="/import" component={Cases} />
+        <Route path="/cases/templates" component={Cases} />
+        <Route path="/cases/settings" component={Cases} />
+        
+        {/* Orders Module */}
+        <Route path="/orders" component={Orders} />
+        
+        {/* Inventory Module */}
+        <Route path="/inventory" component={Inventory} />
+        <Route path="/purchase-orders" component={PurchaseOrders} />
+        <Route path="/receiving" component={Receiving} />
+        
+        {/* Reports Module */}
+        <Route path="/reports" component={Reports} />
+        <Route path="/reports/weekly" component={Reports} />
+        <Route path="/reports/performance" component={Reports} />
+        
+        {/* CRM Module */}
+        <Route path="/crm/contacts" component={CRMContacts} />
+        <Route path="/crm/companies" component={CRMCompanies} />
+        <Route path="/crm/deals" component={CRMDeals} />
+        <Route path="/crm/analytics" component={CRMContacts} />
+        
+        {/* Intelligence Module */}
+        <Route path="/intelligence/brand" component={BrandIntelligence} />
+        <Route path="/intelligence/competitor" component={CompetitorIntelligence} />
+        <Route path="/intelligence/product" component={ProductIntelligence} />
+        <Route path="/intelligence/market" component={MarketIntelligence} />
+        <Route path="/intelligence/customer" component={CustomerIntelligence} />
+        <Route path="/intelligence/threat" component={ThreatIntelligence} />
+        
+        {/* Settings Module */}
+        <Route path="/settings" component={Settings} />
+        <Route path="/settings/email-templates" component={Settings} />
+        <Route path="/settings/integrations" component={Settings} />
+        
+        <Route path="/404" component={NotFound} />
+        <Route component={NotFound} />
+      </Switch>
+    </DashboardLayout>
   );
 }
 
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="dark">
+      <ThemeProvider defaultTheme="blue">
         <TooltipProvider>
           <Toaster />
           <Router />
