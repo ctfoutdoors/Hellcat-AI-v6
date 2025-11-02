@@ -114,3 +114,9 @@
 - [x] Create sharp, professional UI elements (minimal border radius)
 - [x] Implement table styles with subtle dividers
 - [x] Update button and form styles to match Bloomberg aesthetic
+
+
+### Text Contrast Fix
+- [x] Increase foreground text brightness for dark themes (95% → 98%)
+- [x] Increase muted text brightness (60% → 75%)
+- [x] Ensure all text is easily readable on dark backgrounds

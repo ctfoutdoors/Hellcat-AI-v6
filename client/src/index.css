@@ -49,22 +49,22 @@
 /* THEME: BLUE (Bloomberg Default) */
 [data-theme="blue"] {
   --background: 220 15% 6%;
-  --foreground: 0 0% 95%;
+  --foreground: 0 0% 98%;
   
   --card: 220 15% 8%;
-  --card-foreground: 0 0% 95%;
+  --card-foreground: 0 0% 98%;
   
   --popover: 220 15% 10%;
-  --popover-foreground: 0 0% 95%;
+  --popover-foreground: 0 0% 98%;
   
   --primary: 174 100% 39%;
   --primary-foreground: 0 0% 100%;
   
   --secondary: 220 15% 12%;
-  --secondary-foreground: 0 0% 95%;
+  --secondary-foreground: 0 0% 98%;
   
   --muted: 220 15% 14%;
-  --muted-foreground: 0 0% 60%;
+  --muted-foreground: 0 0% 75%;
   
   --accent: 174 100% 39%;
   --accent-foreground: 0 0% 100%;
@@ -92,22 +92,22 @@
 /* THEME: DARK GRAY */
 [data-theme="dark"] {
   --background: 0 0% 5%;
-  --foreground: 0 0% 95%;
+  --foreground: 0 0% 98%;
   
   --card: 0 0% 7%;
-  --card-foreground: 0 0% 95%;
+  --card-foreground: 0 0% 98%;
   
   --popover: 0 0% 9%;
-  --popover-foreground: 0 0% 95%;
+  --popover-foreground: 0 0% 98%;
   
   --primary: 0 0% 70%;
   --primary-foreground: 0 0% 10%;
   
   --secondary: 0 0% 11%;
-  --secondary-foreground: 0 0% 95%;
+  --secondary-foreground: 0 0% 98%;
   
   --muted: 0 0% 13%;
-  --muted-foreground: 0 0% 60%;
+  --muted-foreground: 0 0% 75%;
   
   --accent: 0 0% 70%;
   --accent-foreground: 0 0% 10%;
@@ -134,22 +134,22 @@
 /* THEME: NIGHT (Pure Black) */
 [data-theme="night"] {
   --background: 0 0% 0%;
-  --foreground: 0 0% 95%;
+  --foreground: 0 0% 98%;
   
   --card: 0 0% 4%;
-  --card-foreground: 0 0% 95%;
+  --card-foreground: 0 0% 98%;
   
   --popover: 0 0% 6%;
-  --popover-foreground: 0 0% 95%;
+  --popover-foreground: 0 0% 98%;
   
   --primary: 217 91% 60%;
   --primary-foreground: 0 0% 100%;
   
   --secondary: 0 0% 8%;
-  --secondary-foreground: 0 0% 95%;
+  --secondary-foreground: 0 0% 98%;
   
   --muted: 0 0% 10%;
-  --muted-foreground: 0 0% 60%;
+  --muted-foreground: 0 0% 75%;
   
   --accent: 217 91% 60%;
   --accent-foreground: 0 0% 100%;
