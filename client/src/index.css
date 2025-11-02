@@ -444,3 +444,13 @@ button:active:not(:disabled), .button:active:not(:disabled) {
   --font-size-h2: 20px;
   --font-size-h3: 18px;
 }
+
+/* Fix dropdown transparency - ensure solid backgrounds */
+[data-radix-select-content],
+[data-radix-popper-content-wrapper],
+[role="listbox"],
+[role="menu"] {
+  background: hsl(var(--popover)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  z-index: 50 !important;
+}

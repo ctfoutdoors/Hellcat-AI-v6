@@ -294,3 +294,15 @@
 ### Bug Fixes - Phase 3
 - [x] Create database tables from schema (cases, case_notes, case_activities)
 - [x] Fix SelectItem empty string values in AllCases filters
+
+
+### Bug Fix - Double Sidebar
+- [x] Remove DashboardLayout wrapper from AllCases page (already wrapped in App.tsx)
+- [x] Remove DashboardLayout wrapper from NewCase page
+- [x] Check all other pages for double wrapping
+
+
+### Bug Fix - Dropdown Transparency
+- [x] Fix SelectContent background - should be solid, not transparent
+- [x] Add proper z-index elevation to dropdown menus (z-index: 50)
+- [x] Add CSS rules for solid popover/listbox backgrounds

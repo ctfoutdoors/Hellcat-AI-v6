@@ -1,4 +1,4 @@
-import DashboardLayout from "@/components/DashboardLayout";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -62,7 +62,6 @@ export default function NewCase() {
   };
 
   return (
-    <DashboardLayout>
       <div className="max-w-4xl">
         <div className="mb-6">
           <h1 className="text-3xl font-bold tracking-tight">Create New Case</h1>
@@ -203,6 +202,5 @@ export default function NewCase() {
           </Card>
         </form>
       </div>
-    </DashboardLayout>
   );
 }
