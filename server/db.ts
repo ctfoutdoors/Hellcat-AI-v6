@@ -106,7 +106,7 @@ export async function getUserByOpenId(openId: string) {
 // CASES MODULE - Query Helpers
 // ============================================================================
 
-import { cases, caseNotes, caseActivities, caseDocuments, type InsertCase, type InsertCaseNote, type InsertCaseActivity } from "../drizzle/schema";
+import { cases, caseNotes, caseActivities, caseDocuments, orders, type InsertCase, type InsertCaseNote, type InsertCaseActivity } from "../drizzle/schema";
 import { desc, and, like, or, inArray } from "drizzle-orm";
 
 export async function createCase(caseData: InsertCase) {
@@ -671,4 +671,116 @@ export async function getFlaggedCases() {
     .from(cases)
     .where(eq(cases.isFlagged, 1))
     .orderBy(desc(cases.flaggedAt));
+}
+
+
+// ==================== ORDERS MODULE ====================
+
+export async function listOrders(filters?: {
+  source?: string;
+  status?: string;
+  searchTerm?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  let query = db.select().from(orders);
+
+  // Apply filters
+  const conditions = [];
+  if (filters?.source) {
+    conditions.push(eq(orders.source, filters.source));
+  }
+  if (filters?.status) {
+    conditions.push(eq(orders.status, filters.status));
+  }
+  if (filters?.searchTerm) {
+    conditions.push(
+      or(
+        like(orders.orderNumber, `%${filters.searchTerm}%`),
+        like(orders.customerName, `%${filters.searchTerm}%`),
+        like(orders.customerEmail, `%${filters.searchTerm}%`)
+      )
+    );
+  }
+
+  if (conditions.length > 0) {
+    query = query.where(and(...conditions)) as any;
+  }
+
+  return await query.orderBy(desc(orders.orderDate));
+}
+
+export async function getOrderById(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.select()
+    .from(orders)
+    .where(eq(orders.id, id))
+    .limit(1);
+
+  return result[0] || null;
+}
+
+export async function syncOrdersFromShipStation(shipstationOrders: any[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const synced = [];
+
+  for (const ssOrder of shipstationOrders) {
+    // Check if order already exists
+    const existing = await db.select()
+      .from(orders)
+      .where(eq(orders.orderNumber, ssOrder.orderNumber))
+      .limit(1);
+
+    if (existing.length > 0) {
+      // Update existing order
+      await db.update(orders)
+        .set({
+          status: ssOrder.orderStatus,
+          orderData: ssOrder,
+          updatedAt: new Date(),
+        })
+        .where(eq(orders.id, existing[0].id));
+      
+      synced.push(existing[0]);
+    } else {
+      // Create new order
+      const orderData = {
+        orderNumber: ssOrder.orderNumber,
+        source: 'shipstation',
+        externalId: ssOrder.orderId.toString(),
+        customerName: `${ssOrder.shipTo.name}`,
+        customerEmail: ssOrder.customerEmail,
+        orderDate: new Date(ssOrder.orderDate),
+        totalAmount: ssOrder.orderTotal.toString(),
+        shippingCost: ssOrder.shippingAmount.toString(),
+        status: ssOrder.orderStatus,
+        orderData: ssOrder,
+      };
+
+      const result = await db.insert(orders).values(orderData);
+      synced.push(result);
+    }
+  }
+
+  return synced;
+}
+
+export async function linkOrderToCase(orderId: number, caseId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Update case with order reference
+  await db.update(cases)
+    .set({
+      // Store order ID in case data or add orderId field to cases table
+      description: `Linked to Order #${orderId}`,
+    })
+    .where(eq(cases.id, caseId));
+
+  return { success: true };
 }

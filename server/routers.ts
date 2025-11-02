@@ -26,6 +26,30 @@ import { createShipStationClient } from './integrations/shipstation';
 import { monitorCarrierEmails, getGmailMonitoringStatus } from './integrations/gmail';
 
 export const appRouter = router({
+  orders: router({
+    list: publicProcedure
+      .input(z.object({
+        source: z.string().optional(),
+        status: z.string().optional(),
+        searchTerm: z.string().optional(),
+      }).optional())
+      .query(({ input }) => db.listOrders(input || {})),
+    
+    get: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .query(({ input }) => db.getOrderById(input.id)),
+    
+    syncFromShipStation: protectedProcedure
+      .input(z.array(z.any()))
+      .mutation(({ input }) => db.syncOrdersFromShipStation(input)),
+    
+    linkToCase: protectedProcedure
+      .input(z.object({
+        orderId: z.number(),
+        caseId: z.number(),
+      }))
+      .mutation(({ input }) => db.linkOrderToCase(input.orderId, input.caseId)),
+  }),
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),

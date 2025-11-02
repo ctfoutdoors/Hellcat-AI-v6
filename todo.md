@@ -455,3 +455,30 @@
 - [x] Add "Flagged Only" filter toggle to All Cases page
 - [ ] Add flag/unflag button to Case Detail page (future enhancement)
 - [ ] Show flag history in activity timeline (future enhancement)
+
+
+## Current Work: Next 3 Major Modules
+
+### Phase 6: Orders Module
+- [ ] Create orders table schema with multi-channel support
+- [ ] Add order sync from ShipStation
+- [ ] Build Orders list page with filters
+- [ ] Create Order detail page
+- [ ] Link orders to cases automatically
+- [ ] Show order status and tracking
+
+### Phase 8: Inventory Management
+- [ ] Create purchase_orders and inventory tables
+- [ ] Build PO creation form
+- [ ] Add inventory tracking page
+- [ ] Implement stock level alerts
+- [ ] Link inventory to orders
+- [ ] Add supplier management
+
+### Phase 12: Analytics Dashboard
+- [ ] Create analytics queries for case metrics
+- [ ] Build dashboard with KPI cards
+- [ ] Add charts for success rates and trends
+- [ ] Show carrier performance metrics
+- [ ] Implement date range filters
+- [ ] Add export functionality
