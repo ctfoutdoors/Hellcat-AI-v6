@@ -47,8 +47,8 @@
 }
 
 /* THEME: BLUE (Bloomberg Default) */
-[data-t.theme-blue {
-  --background: 220 15% 4%;;
+[data-theme="blue"] {
+  --background: 220 15% 4%;
   --foreground: 0 0% 98%;
   
   --card: 220 15% 8%;
@@ -90,7 +90,7 @@
 }
 
 /* THEME: DARK GRAY */
-[da.theme-dark-gray {
+[data-theme="dark-gray"] {
   --background: 0 0% 4%;
   --foreground: 0 0% 98%;
   
@@ -132,7 +132,7 @@
 }
 
 /* THEME: NIGHT (Pure Black) */
-[data-th.theme-night {
+[data-theme="night"] {
   --background: 240 10% 3.9%;
   --foreground: 0 0% 98%;
   

@@ -143,3 +143,10 @@
 - [x] Improve secondary text contrast in dark themes
 - [x] Add CSS variables for responsive font sizing
 - [x] Auto-detect system theme changes in real-time
+
+
+### Bug: Theme Changes Not Applying
+- [x] Debug theme selector - changes not applying when selected
+- [x] Fixed malformed CSS selectors ([data-t.theme-blue → [data-theme="blue"])
+- [x] Check if CSS theme classes are properly defined
+- [x] Verify theme attribute is being set on document root
