@@ -161,7 +161,11 @@ export const appRouter = router({
       }))
       .mutation(async ({ input }) => {
         const { id, ...updates } = input;
-        return await db.updateCase(id, updates);
+        const dbUpdates: any = { ...updates };
+        if (updates.claimAmount !== undefined) {
+          dbUpdates.claimAmount = updates.claimAmount.toString();
+        }
+        return await db.updateCase(id, dbUpdates);
       }),
 
     flag: protectedProcedure
@@ -220,25 +224,25 @@ export const appRouter = router({
       }),
 
     // Capture Proof
-    captureProof: protectedProcedure
-      .input(z.object({
-        caseId: z.number(),
-        url: z.string().url(),
-      }))
-      .mutation(async ({ input, ctx }) => {
-        const fileUrl = await db.captureScreenshotProof(
-          input.caseId,
-          input.url,
-          ctx.user.id
-        );
-        return { fileUrl };
-      }),
+    // captureProof: protectedProcedure
+    //   .input(z.object({
+    //     caseId: z.number(),
+    //     url: z.string().url(),
+    //   }))
+    //   .mutation(async ({ input, ctx }) => {
+    //     const fileUrl = await db.captureScreenshotProof(
+    //       input.caseId,
+    //       input.url,
+    //       ctx.user.id
+    //     );
+    //     return { success: true, fileUrl };
+    //   }),
 
-    getDocuments: protectedProcedure
-      .input(z.object({ caseId: z.number() }))
-      .query(async ({ input }) => {
-        return await db.getCaseDocuments(input.caseId);
-      }),
+    // getDocuments: protectedProcedure
+    //   .input(z.object({ caseId: z.number() }))
+    //   .query(async ({ input }) => {
+    //     return await db.getCaseDocuments(input.caseId);
+    //   }),
 
     getActivities: protectedProcedure
       .input(z.object({ caseId: z.number() }))

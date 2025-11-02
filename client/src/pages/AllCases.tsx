@@ -200,7 +200,9 @@ export default function AllCases() {
                         <TableCell>
                           <div className="flex items-center gap-2 max-w-xs">
                             {caseItem.isFlagged === 1 && (
-                              <Flag className="h-4 w-4 text-red-500 flex-shrink-0" title={caseItem.flagReason || "Flagged for review"} />
+                              <span title={caseItem.flagReason || "Flagged for review"}>
+                                <Flag className="h-4 w-4 text-red-500 flex-shrink-0" />
+                              </span>
                             )}
                             <div className="truncate">{caseItem.title}</div>
                           </div>

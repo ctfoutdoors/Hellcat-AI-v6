@@ -1014,3 +1014,6 @@ export const dashboards = mysqlTable("dashboards", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
+
+
+

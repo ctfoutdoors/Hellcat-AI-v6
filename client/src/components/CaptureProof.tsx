@@ -17,6 +17,9 @@ export function CaptureProof({ caseId, onSuccess }: CaptureProofProps) {
   const [url, setUrl] = useState("");
   const [isCapturing, setIsCapturing] = useState(false);
 
+  // Temporarily disabled - endpoint commented out
+  const captureProofMutation = { mutate: () => {}, isLoading: false } as any;
+  /*
   const captureProofMutation = trpc.cases.captureProof.useMutation({
     onSuccess: () => {
       toast.success("Proof captured successfully!");
@@ -28,6 +31,7 @@ export function CaptureProof({ caseId, onSuccess }: CaptureProofProps) {
       toast.error(`Failed to capture proof: ${error.message}`);
     },
   });
+  */
 
   const handleCapture = async () => {
     if (!url.trim()) {
@@ -44,14 +48,10 @@ export function CaptureProof({ caseId, onSuccess }: CaptureProofProps) {
     }
 
     setIsCapturing(true);
-    try {
-      await captureProofMutation.mutateAsync({
-        caseId,
-        url: url.trim(),
-      });
-    } finally {
-      setIsCapturing(false);
-    }
+    // Temporarily disabled
+    toast.info("Capture proof feature temporarily disabled");
+    setIsCapturing(false);
+    setOpen(false);
   };
 
   return (

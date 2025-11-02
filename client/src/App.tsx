@@ -8,6 +8,9 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Dashboard from "./pages/Dashboard";
 import Cases from "./pages/Cases";
 import AllCases from "./pages/AllCases";
+import ImportCases from "./pages/ImportCases";
+import CaseTemplates from "./pages/CaseTemplates";
+import CaseSettings from "./pages/CaseSettings";
 import NewCase from "./pages/NewCase";
 import CaseDetail from "./pages/CaseDetail";
 import Orders from "./pages/Orders";
@@ -15,9 +18,12 @@ import Inventory from "./pages/Inventory";
 import PurchaseOrders from "./pages/PurchaseOrders";
 import Receiving from "./pages/Receiving";
 import Reports from "./pages/Reports";
+import WeeklyReports from "./pages/WeeklyReports";
+import PerformanceReports from "./pages/PerformanceReports";
 import CRMContacts from "./pages/CRMContacts";
 import CRMCompanies from "./pages/CRMCompanies";
 import CRMDeals from "./pages/CRMDeals";
+import CRMAnalytics from "./pages/CRMAnalytics";
 import Settings from "./pages/Settings";
 import BrandIntelligence from "./pages/BrandIntelligence";
 import CompetitorIntelligence from "./pages/CompetitorIntelligence";
@@ -36,28 +42,28 @@ function Router() {
         <Route path="/cases" component={AllCases} />
         <Route path="/cases/new" component={NewCase} />
         <Route path="/cases/:id" component={CaseDetail} />
-        <Route path="/import" component={Cases} />
-        <Route path="/cases/templates" component={Cases} />
-        <Route path="/cases/settings" component={Cases} />
+        <Route path="/import" component={ImportCases} />
+        <Route path="/cases/templates" component={CaseTemplates} />
+        <Route path="/cases/settings" component={CaseSettings} />
         
         {/* Orders Module */}
         <Route path="/orders" component={Orders} />
         
         {/* Inventory Module */}
         <Route path="/inventory" component={Inventory} />
-        <Route path="/purchase-orders" component={PurchaseOrders} />
-        <Route path="/receiving" component={Receiving} />
+        <Route path="/inventory/purchase-orders" component={PurchaseOrders} />
+        <Route path="/inventory/receiving" component={Receiving} />
         
         {/* Reports Module */}
         <Route path="/reports" component={Reports} />
-        <Route path="/reports/weekly" component={Reports} />
-        <Route path="/reports/performance" component={Reports} />
+        <Route path="/reports/weekly" component={WeeklyReports} />
+        <Route path="/reports/performance" component={PerformanceReports} />
         
         {/* CRM Module */}
         <Route path="/crm/contacts" component={CRMContacts} />
         <Route path="/crm/companies" component={CRMCompanies} />
         <Route path="/crm/deals" component={CRMDeals} />
-        <Route path="/crm/analytics" component={CRMContacts} />
+        <Route path="/crm/analytics" component={CRMAnalytics} />
         
         {/* Intelligence Module */}
         <Route path="/intelligence/brand" component={BrandIntelligence} />

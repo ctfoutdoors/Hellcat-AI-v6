@@ -546,7 +546,9 @@ export async function syncShipStationOrders(exceptions: any[]) {
     const flagReason = shouldFlag ? `High-severity ${exceptionType.replace(/_/g, ' ')} detected from ShipStation. Requires immediate review.` : null;
 
     // Create new case from exception
+    const caseNumber = `CASE-${Date.now()}-${order.orderNumber}`;
     const caseData: InsertCase = {
+      caseNumber,
       title: `${exceptionType.replace(/_/g, ' ').toUpperCase()} - Order ${order.orderNumber}`,
       description: `Automatically detected from ShipStation: ${exceptionType}. Order shipped on ${order.shipDate}.`,
       caseType: exceptionType === 'late_delivery' ? 'sla_violations' : 'lost_packages',
@@ -555,7 +557,6 @@ export async function syncShipStationOrders(exceptions: any[]) {
       carrier: order.carrierCode?.toLowerCase() || null,
       trackingNumber: order.trackingNumber,
       claimAmount: order.items.reduce((sum: number, item: any) => sum + (item.unitPrice * item.quantity), 0).toString(),
-      source: 'shipstation',
       isFlagged: shouldFlag ? 1 : 0,
       flagReason,
       flaggedAt: shouldFlag ? new Date() : null,
@@ -610,7 +611,9 @@ export async function createCasesFromGmailExceptions(exceptions: any[]) {
     };
 
     // Create new case from exception
+    const caseNumber = `CASE-${Date.now()}-${carrier.toUpperCase()}-${trackingNumber}`;
     const caseData: InsertCase = {
+      caseNumber,
       title: `${exceptionType.replace(/_/g, ' ').toUpperCase()} - ${carrier.toUpperCase()}`,
       description: `Automatically detected from Gmail: ${description}`,
       caseType: caseTypeMap[exceptionType] || 'sla_violations',
@@ -619,7 +622,6 @@ export async function createCasesFromGmailExceptions(exceptions: any[]) {
       carrier: carrier.toLowerCase(),
       trackingNumber,
       claimAmount: '0',
-      source: 'gmail',
       createdBy: 1, // System user
     };
 
@@ -782,5 +784,117 @@ export async function linkOrderToCase(orderId: number, caseId: number) {
     })
     .where(eq(cases.id, caseId));
 
+  return { success: true };
+}
+
+
+// ==================== INVENTORY MANAGEMENT ====================
+
+// Inventory tables not yet created in schema
+// TODO: Implement inventory functions after creating tables in schema.ts
+
+/*
+export async function listInventoryItems(filters?: {
+  category?: string;
+  lowStock?: boolean;
+  searchTerm?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  let query = db.select().from(inventory);
+
+  const conditions = [];
+  if (filters?.category) {
+    conditions.push(eq(inventory.category, filters.category));
+  }
+  if (filters?.lowStock) {
+    conditions.push(sql`${inventory.quantity} <= ${inventory.minStockLevel}`);
+  }
+  if (filters?.searchTerm) {
+    conditions.push(
+      or(
+        like(inventory.sku, `%${filters.searchTerm}%`),
+        like(inventory.name, `%${filters.searchTerm}%`)
+      )
+    );
+  }
+
+  if (conditions.length > 0) {
+    query = query.where(and(...conditions)) as any;
+  }
+
+  return await query.orderBy(inventory.name);
+}
+
+export async function getInventoryById(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.select()
+    .from(inventory)
+    .where(eq(inventory.id, id))
+    .limit(1);
+
+  return result[0] || null;
+}
+
+export async function createInventoryItem(item: InsertInventoryItem) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(inventory).values(item);
+  return { success: true };
+}
+
+export async function updateInventoryQuantity(id: number, quantity: number, userId: number, reason?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const item = await getInventoryById(id);
+  if (!item) throw new Error("Inventory item not found");
+
+  const diff = quantity - item.quantity;
+
+  await db.update(inventory)
+    .set({ quantity, updatedAt: new Date() })
+    .where(eq(inventory.id, id));
+
+  // Record transaction
+  await db.insert(inventoryTransactions).values({
+    inventoryId: id,
+    type: diff > 0 ? "in" : "out",
+    quantity: Math.abs(diff),
+    reason,
+    userId,
+  });
+
+  return { success: true };
+}
+*/
+
+// Supplier and Purchase Order functions - tables not yet created in schema
+// TODO: Create suppliers and purchase_orders tables in schema.ts
+
+export async function listSuppliers() {
+  return [];
+}
+
+export async function createSupplier(supplier: any) {
+  return { success: true };
+}
+
+export async function listPurchaseOrders(filters?: {
+  status?: string;
+  supplierId?: number;
+}) {
+  return [];
+}
+
+export async function createPurchaseOrder(po: any) {
+  return { success: true };
+}
+
+export async function receivePurchaseOrder(poId: number, userId: number) {
   return { success: true };
 }

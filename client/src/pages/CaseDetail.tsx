@@ -221,7 +221,7 @@ export default function CaseDetail() {
                 />
                 <EditableField
                   label="Tracking Number"
-                  value={caseData.trackingNumber}
+                  value={caseData.trackingNumber || ""}
                   onSave={async (value) => {
                     await updateCaseMutation.mutateAsync({ id: caseData.id, trackingNumber: value });
                     toast.success("Tracking number updated");
