@@ -438,3 +438,20 @@
 - [x] Auto-create cases from problem notifications
 - [ ] Add Gmail settings page to configure monitoring (future)
 - [x] Show email processing status
+
+
+## New Feature: Automatic Case Flagging
+
+### Backend - Flagging Logic
+- [x] Add isFlagged boolean field to cases table schema
+- [x] Add flagReason text field to store why case was flagged
+- [x] Update ShipStation sync to automatically flag high-severity exceptions
+- [x] Add flag/unflag mutations to cases router
+- [x] Store flag metadata (timestamp, reason, auto vs manual)
+
+### Frontend - Flag Display & Filtering
+- [x] Add flag icon badge to case cards in All Cases list
+- [x] Show flag reason on hover
+- [x] Add "Flagged Only" filter toggle to All Cases page
+- [ ] Add flag/unflag button to Case Detail page (future enhancement)
+- [ ] Show flag history in activity timeline (future enhancement)

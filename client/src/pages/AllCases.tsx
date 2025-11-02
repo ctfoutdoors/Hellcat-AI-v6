@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
-import { FileText, Loader2, Plus, Search } from "lucide-react";
+import { FileText, Loader2, Plus, Search, Flag } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
 
@@ -28,13 +28,19 @@ export default function AllCases() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [caseTypeFilter, setCaseTypeFilter] = useState<string>("all");
   const [carrierFilter, setCarrierFilter] = useState<string>("all");
+  const [showFlaggedOnly, setShowFlaggedOnly] = useState(false);
 
-  const { data: cases, isLoading } = trpc.cases.list.useQuery({
+  const { data: allCases, isLoading } = trpc.cases.list.useQuery({
     searchTerm: searchTerm || undefined,
     status: statusFilter !== "all" ? statusFilter : undefined,
     caseType: caseTypeFilter !== "all" ? caseTypeFilter : undefined,
     carrier: carrierFilter !== "all" ? carrierFilter : undefined,
   });
+
+  // Filter flagged cases if toggle is on
+  const cases = showFlaggedOnly 
+    ? allCases?.filter(c => c.isFlagged === 1) 
+    : allCases;
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
@@ -141,6 +147,15 @@ export default function AllCases() {
                   <SelectItem value="dhl">DHL</SelectItem>
                 </SelectContent>
               </Select>
+
+              <Button
+                variant={showFlaggedOnly ? "default" : "outline"}
+                onClick={() => setShowFlaggedOnly(!showFlaggedOnly)}
+                className="gap-2"
+              >
+                <Flag className="h-4 w-4" />
+                {showFlaggedOnly ? "Showing Flagged" : "Show Flagged Only"}
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -183,7 +198,12 @@ export default function AllCases() {
                           </Link>
                         </TableCell>
                         <TableCell>
-                          <div className="max-w-xs truncate">{caseItem.title}</div>
+                          <div className="flex items-center gap-2 max-w-xs">
+                            {caseItem.isFlagged === 1 && (
+                              <Flag className="h-4 w-4 text-red-500 flex-shrink-0" title={caseItem.flagReason || "Flagged for review"} />
+                            )}
+                            <div className="truncate">{caseItem.title}</div>
+                          </div>
                         </TableCell>
                         <TableCell>
                           <Badge variant="outline">{caseItem.caseType}</Badge>

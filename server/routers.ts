@@ -140,6 +140,28 @@ export const appRouter = router({
         return await db.updateCase(id, updates);
       }),
 
+    flag: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        reason: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        return await db.flagCase(input.id, input.reason);
+      }),
+
+    unflag: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        return await db.unflagCase(input.id);
+      }),
+
+    getFlagged: protectedProcedure
+      .query(async () => {
+        return await db.getFlaggedCases();
+      }),
+
     updateStatus: protectedProcedure
       .input(z.object({
         id: z.number(),

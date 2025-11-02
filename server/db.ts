@@ -541,6 +541,10 @@ export async function syncShipStationOrders(exceptions: any[]) {
       continue; // Skip if case already exists
     }
 
+    // Determine if case should be flagged
+    const shouldFlag = severity === 'high';
+    const flagReason = shouldFlag ? `High-severity ${exceptionType.replace(/_/g, ' ')} detected from ShipStation. Requires immediate review.` : null;
+
     // Create new case from exception
     const caseData: InsertCase = {
       title: `${exceptionType.replace(/_/g, ' ').toUpperCase()} - Order ${order.orderNumber}`,
@@ -552,6 +556,9 @@ export async function syncShipStationOrders(exceptions: any[]) {
       trackingNumber: order.trackingNumber,
       claimAmount: order.items.reduce((sum: number, item: any) => sum + (item.unitPrice * item.quantity), 0).toString(),
       source: 'shipstation',
+      isFlagged: shouldFlag ? 1 : 0,
+      flagReason,
+      flaggedAt: shouldFlag ? new Date() : null,
       createdBy: 1, // System user
     };
 
@@ -621,4 +628,47 @@ export async function createCasesFromGmailExceptions(exceptions: any[]) {
   }
 
   return createdCases;
+}
+
+
+// ==================== CASE FLAGGING ====================
+
+export async function flagCase(caseId: number, reason: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(cases)
+    .set({
+      isFlagged: 1,
+      flagReason: reason,
+      flaggedAt: new Date(),
+    })
+    .where(eq(cases.id, caseId));
+
+  return { success: true };
+}
+
+export async function unflagCase(caseId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(cases)
+    .set({
+      isFlagged: 0,
+      flagReason: null,
+      flaggedAt: null,
+    })
+    .where(eq(cases.id, caseId));
+
+  return { success: true };
+}
+
+export async function getFlaggedCases() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return await db.select()
+    .from(cases)
+    .where(eq(cases.isFlagged, 1))
+    .orderBy(desc(cases.flaggedAt));
 }
