@@ -529,14 +529,14 @@
 - [ ] Case resolution time prediction
 
 ### Import/Export Capabilities
-- [ ] CSV import for POs, inventory, vendors
-- [ ] Excel (.xlsx) import with multi-sheet support
-- [ ] Drag-and-drop file upload interface
-- [ ] Data validation preview before import
-- [ ] Multi-format export (CSV, Excel, PDF, JSON)
+- [x] CSV import for POs, inventory, vendors
+- [x] Excel (.xlsx) import with multi-sheet support
+- [x] Drag-and-drop file upload interface
+- [x] Data validation preview before import
+- [x] Multi-format export (CSV, Excel, PDF, JSON)
 - [ ] Scheduled exports with email delivery
-- [ ] Print-optimized PDF generation for POs
-- [ ] QR code and barcode label generation
+- [x] Print-optimized PDF generation for POs
+- [x] QR code and barcode label generation
 
 ### Advanced Inventory Features
 - [ ] Multi-location inventory tracking
@@ -619,3 +619,9 @@
 - [ ] Conditional workflows (if-then rules)
 - [ ] Email automation on events
 - [ ] Scheduled batch processing
+
+
+## Bug Fix - tRPC Validation Errors on /inventory
+- [x] Fix NaN values being passed to caseId parameter in tRPC calls
+- [x] Fix NaN values being passed to id parameter in tRPC calls
+- [x] Test /inventory page to ensure no validation errors

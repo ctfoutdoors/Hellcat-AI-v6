@@ -25,49 +25,59 @@ export default function CaseDetail() {
   const [newNote, setNewNote] = useState("");
   const [newStatus, setNewStatus] = useState("");
 
+  // Validate and parse ID
+  const caseId = id ? parseInt(id, 10) : NaN;
+  const isValidId = !isNaN(caseId) && caseId > 0;
+
   const { data: caseData, isLoading } = trpc.cases.get.useQuery(
-    { id: parseInt(id!) },
-    { enabled: !!id }
+    { id: caseId },
+    { enabled: isValidId }
   );
 
   const { data: notes = [] } = trpc.cases.getNotes.useQuery(
-    { caseId: parseInt(id!) },
-    { enabled: !!id }
+    { caseId: caseId },
+    { enabled: isValidId }
   );
 
   const { data: activities = [] } = trpc.cases.getActivities.useQuery(
-    { caseId: parseInt(id!) },
-    { enabled: !!id }
+    { caseId: caseId },
+    { enabled: isValidId }
   );
 
   const utils = trpc.useUtils();
   
   const addNoteMutation = trpc.cases.addNote.useMutation({
     onSuccess: () => {
-      utils.cases.getNotes.invalidate({ caseId: parseInt(id!) });
-      utils.cases.getActivities.invalidate({ caseId: parseInt(id!) });
+      if (isValidId) {
+        utils.cases.getNotes.invalidate({ caseId });
+        utils.cases.getActivities.invalidate({ caseId });
+      }
     }
   });
   
   const updateStatusMutation = trpc.cases.updateStatus.useMutation({
     onSuccess: () => {
-      utils.cases.get.invalidate({ id: parseInt(id!) });
-      utils.cases.getActivities.invalidate({ caseId: parseInt(id!) });
+      if (isValidId) {
+        utils.cases.get.invalidate({ id: caseId });
+        utils.cases.getActivities.invalidate({ caseId });
+      }
     }
   });
   
   const updateCaseMutation = trpc.cases.update.useMutation({
     onSuccess: () => {
-      utils.cases.get.invalidate({ id: parseInt(id!) });
-      utils.cases.getActivities.invalidate({ caseId: parseInt(id!) });
+      if (isValidId) {
+        utils.cases.get.invalidate({ id: caseId });
+        utils.cases.getActivities.invalidate({ caseId });
+      }
     }
   });
 
   const handleAddNote = async () => {
-    if (!newNote.trim() || !id) return;
+    if (!newNote.trim() || !isValidId) return;
     
     await addNoteMutation.mutateAsync({
-      caseId: parseInt(id),
+      caseId,
       content: newNote
     });
     
@@ -75,10 +85,10 @@ export default function CaseDetail() {
   };
 
   const handleStatusChange = async (status: string) => {
-    if (!id) return;
+    if (!isValidId) return;
     
     await updateStatusMutation.mutateAsync({
-      id: parseInt(id),
+      id: caseId,
       status: status as any
     });
     
@@ -111,6 +121,22 @@ export default function CaseDetail() {
     };
     return colors[priority] || "bg-gray-500/20 text-gray-300";
   };
+
+  // Guard against invalid ID
+  if (!isValidId) {
+    return (
+      <div className="flex flex-col items-center justify-center h-96 space-y-4">
+        <AlertCircle className="h-12 w-12 text-muted-foreground" />
+        <div className="text-xl font-semibold">Invalid Case ID</div>
+        <Link href="/cases">
+          <Button variant="outline">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Cases
+          </Button>
+        </Link>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
