@@ -289,3 +289,8 @@
 - [ ] Add tracking ID input with validation
 - [ ] Include order number fields (ShipStation, WooCommerce)
 - [ ] Add claim amount and description fields
+
+
+### Bug Fixes - Phase 3
+- [x] Create database tables from schema (cases, case_notes, case_activities)
+- [x] Fix SelectItem empty string values in AllCases filters

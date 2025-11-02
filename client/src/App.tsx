@@ -8,6 +8,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Dashboard from "./pages/Dashboard";
 import Cases from "./pages/Cases";
 import AllCases from "./pages/AllCases";
+import NewCase from "./pages/NewCase";
 import Orders from "./pages/Orders";
 import Inventory from "./pages/Inventory";
 import PurchaseOrders from "./pages/PurchaseOrders";
@@ -32,6 +33,7 @@ function Router() {
         
         {/* Cases Module */}
         <Route path="/cases" component={AllCases} />
+      <Route path="/cases/new" component={NewCase} />
         <Route path="/import" component={Cases} />
         <Route path="/cases/templates" component={Cases} />
         <Route path="/cases/settings" component={Cases} />

@@ -25,15 +25,15 @@ import { Link } from "wouter";
 
 export default function AllCases() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("");
-  const [caseTypeFilter, setCaseTypeFilter] = useState<string>("");
-  const [carrierFilter, setCarrierFilter] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [caseTypeFilter, setCaseTypeFilter] = useState<string>("all");
+  const [carrierFilter, setCarrierFilter] = useState<string>("all");
 
   const { data: cases, isLoading } = trpc.cases.list.useQuery({
     searchTerm: searchTerm || undefined,
-    status: statusFilter || undefined,
-    caseType: caseTypeFilter || undefined,
-    carrier: carrierFilter || undefined,
+    status: statusFilter !== "all" ? statusFilter : undefined,
+    caseType: caseTypeFilter !== "all" ? caseTypeFilter : undefined,
+    carrier: carrierFilter !== "all" ? carrierFilter : undefined,
   });
 
   const getStatusColor = (status: string) => {
@@ -103,7 +103,7 @@ export default function AllCases() {
                   <SelectValue placeholder="All Statuses" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Statuses</SelectItem>
+                  <SelectItem value="all">All Statuses</SelectItem>
                   <SelectItem value="draft">Draft</SelectItem>
                   <SelectItem value="open">Open</SelectItem>
                   <SelectItem value="investigating">Investigating</SelectItem>
@@ -123,7 +123,7 @@ export default function AllCases() {
                   <SelectValue placeholder="All Case Types" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Case Types</SelectItem>
+                  <SelectItem value="all">All Case Types</SelectItem>
                   <SelectItem value="adjustments">Adjustments Claims</SelectItem>
                   <SelectItem value="damages">Shipping Damages</SelectItem>
                   <SelectItem value="sla">Shipping SLA Claims</SelectItem>
@@ -135,7 +135,7 @@ export default function AllCases() {
                   <SelectValue placeholder="All Carriers" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Carriers</SelectItem>
+                  <SelectItem value="all">All Carriers</SelectItem>
                   <SelectItem value="fedex">FedEx</SelectItem>
                   <SelectItem value="ups">UPS</SelectItem>
                   <SelectItem value="usps">USPS</SelectItem>
