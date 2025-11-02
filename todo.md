@@ -127,3 +127,10 @@
 - [x] Add global CSS rule to force foreground color on all elements
 - [x] Ensure all components use semantic color classes instead of hardcoded colors
 - [x] Verify text is visible across all components
+
+
+### CSS Specificity Fix
+- [x] Remove overly aggressive global color rule
+- [x] Use direct CSS color assignment instead of @apply
+- [x] Fix dropdown and card text readability
+- [x] Ensure text is visible across all components without breaking UI
