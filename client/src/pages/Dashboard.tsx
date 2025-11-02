@@ -70,11 +70,11 @@ export default function Dashboard() {
       </div>
 
       {/* Status Banner */}
-      <div className="glass p-6 rounded-lg border-l-4 border-primary">
-        <div className="flex items-start gap-4">
-          <TrendingUp className="text-primary mt-1" size={24} />
+      <div className="glass-strong p-6 rounded-lg border-l-4 border-primary holographic">
+        <div className="flex items-center gap-3">
+          <TrendingUp className="text-primary icon-glow" size={24} />
           <div>
-            <h3 className="font-semibold text-lg">Phase 1: Foundation Complete</h3>
+            <h2 className="text-xl font-semibold neon-text">Phase 1: Foundation Complete</h2>
             <p className="text-muted-foreground mt-1">
               Navigation structure and Bloomberg Terminal theme applied. Ready for Phase 2: Database Schema.
             </p>
@@ -86,9 +86,12 @@ export default function Dashboard() {
       <div>
         <h2 className="text-2xl font-semibold mb-4">System Modules</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {modules.map((module) => (
+          {modules.map((module, index) => (
             <Link key={module.path} href={module.path}>
-              <div className="glass p-6 rounded-lg hover:bg-secondary/50 transition-all hover:scale-105 hover:shadow-lg block cursor-pointer">
+              <div 
+                className="glass p-6 rounded-lg hover:bg-secondary/50 transition-all block cursor-pointer"
+                style={{ animationDelay: `${index * 0.1}s` }}
+              >
                 <div className="flex items-start gap-4">
                   <div className={`p-3 rounded-lg ${module.bgColor}`}>
                     <module.icon className={module.color} size={24} />

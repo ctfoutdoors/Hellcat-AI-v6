@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ScanLine from "./ScanLine";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -163,7 +164,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex h-screen bg-background">
+    <>
+      <ScanLine />
+      <div className="flex h-screen bg-background hex-pattern">
       {/* Sidebar */}
       <aside
         className={cn(
@@ -291,5 +294,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="container mx-auto p-6">{children}</div>
       </main>
     </div>
+    </>
   );
 }
