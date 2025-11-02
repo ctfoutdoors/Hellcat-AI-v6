@@ -27,9 +27,11 @@ export function ThemeProvider({
 
   useEffect(() => {
     // Apply theme to document
+    console.log("[ThemeContext] Applying theme:", theme);
     document.documentElement.setAttribute("data-theme", theme);
     // Persist to localStorage
     localStorage.setItem("hellcat-theme", theme);
+    console.log("[ThemeContext] Theme applied to document:", document.documentElement.getAttribute("data-theme"));
   }, [theme]);
 
   const setTheme = (newTheme: Theme) => {

@@ -248,27 +248,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         {/* Bottom Section: Theme Switcher + User */}
         <div className="p-2 border-t border-border flex-shrink-0 space-y-2">
-          {/* Theme Switcher */}
-          {!collapsed && (
-            <div className="px-2 py-2">
-              <div className="flex items-center gap-2 mb-2">
-                <Palette size={16} className="text-muted-foreground" />
-                <span className="text-xs text-muted-foreground font-medium">Theme</span>
-              </div>
-              <Select value={theme} onValueChange={(value: any) => setTheme(value)}>
-                <SelectTrigger className="w-full h-9 text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {themeOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+
 
           {/* User Section */}
           {!collapsed ? (

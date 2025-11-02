@@ -98,3 +98,10 @@
 - [x] Persist theme selection in localStorage
 - [x] Apply brand guide design specifications
 - [x] Fix nested anchor tag error in navigation
+
+
+### Bug Fixes Required
+- [x] Fix font color contrast - text is invisible on dark backgrounds
+- [x] Move theme selector from sidebar to Settings page under Design section
+- [x] Fix theme CSS to use proper foreground/background color variables
+- [x] Ensure all text is readable across all 4 themes
