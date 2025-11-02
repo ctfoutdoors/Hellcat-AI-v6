@@ -88,7 +88,7 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {modules.map((module) => (
             <Link key={module.path} href={module.path}>
-              <a className="glass p-6 rounded-lg hover:bg-secondary/50 transition-all hover:scale-105 hover:shadow-lg block">
+              <div className="glass p-6 rounded-lg hover:bg-secondary/50 transition-all hover:scale-105 hover:shadow-lg block cursor-pointer">
                 <div className="flex items-start gap-4">
                   <div className={`p-3 rounded-lg ${module.bgColor}`}>
                     <module.icon className={module.color} size={24} />
@@ -103,7 +103,7 @@ export default function Dashboard() {
                     </span>
                   </div>
                 </div>
-              </a>
+              </div>
             </Link>
           ))}
         </div>
