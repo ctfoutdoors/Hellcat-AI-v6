@@ -120,3 +120,10 @@
 - [x] Increase foreground text brightness for dark themes (95% → 98%)
 - [x] Increase muted text brightness (60% → 75%)
 - [x] Ensure all text is easily readable on dark backgrounds
+
+
+### Component Text Color Fix
+- [x] Update Dashboard component to use text-foreground and text-card-foreground classes
+- [x] Add global CSS rule to force foreground color on all elements
+- [x] Ensure all components use semantic color classes instead of hardcoded colors
+- [x] Verify text is visible across all components
