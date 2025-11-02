@@ -1,0 +1,8 @@
+{
+  "query": "INSERT INTO case_notes (caseId, content, noteType, isInternal, createdBy, createdAt) \nVALUES (14, 'Test note from SQL - Contacted UPS claims department.', 'general', false, 1, NOW())",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user tzGyVcj9oHnaUv9.ef191399657a --database 829qMWRgSL9DBCdhNg3A44 --execute INSERT INTO case_notes (caseId, content, noteType, isInternal, createdBy, createdAt) \nVALUES (14, 'Test note from SQL - Contacted UPS claims department.', 'general', false, 1, NOW())",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'noteType' in 'field list'"
+  ]
+}

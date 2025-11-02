@@ -1,0 +1,9 @@
+{
+  "query": "DROP TABLE IF EXISTS case_notes;\nCREATE TABLE case_notes (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  caseId INT NOT NULL,\n  content TEXT NOT NULL,\n  noteType VARCHAR(50) DEFAULT 'general',\n  isInternal BOOLEAN DEFAULT FALSE NOT NULL,\n  createdBy INT NOT NULL,\n  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,\n  INDEX case_idx (caseId)\n)",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user tzGyVcj9oHnaUv9.ef191399657a --database 829qMWRgSL9DBCdhNg3A44 --execute DROP TABLE IF EXISTS case_notes;\nCREATE TABLE case_notes (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  caseId INT NOT NULL,\n  content TEXT NOT NULL,\n  noteType VARCHAR(50) DEFAULT 'general',\n  isInternal BOOLEAN DEFAULT FALSE NOT NULL,\n  createdBy INT NOT NULL,\n  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,\n  INDEX case_idx (caseId)\n)",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 426
+}

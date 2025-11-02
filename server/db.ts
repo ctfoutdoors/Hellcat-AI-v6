@@ -106,10 +106,7 @@ export async function getUserByOpenId(openId: string) {
 // CASES MODULE - Query Helpers
 // ============================================================================
 
-import { cases, caseNotes, caseActivities, type InsertCase } from "../drizzle/schema";
-
-type InsertCaseNote = typeof caseNotes.$inferInsert;
-type InsertCaseActivity = typeof caseActivities.$inferInsert;
+import { cases, caseNotes, caseActivities, type InsertCase, type InsertCaseNote, type InsertCaseActivity } from "../drizzle/schema";
 import { desc, and, like, or, inArray } from "drizzle-orm";
 
 export async function createCase(caseData: InsertCase) {
@@ -188,8 +185,8 @@ export async function addCaseNote(noteData: InsertCaseNote) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
-  const [note] = await db.insert(caseNotes).values(noteData).$returningId();
-  return note;
+  await db.insert(caseNotes).values(noteData);
+  return { success: true };
 }
 
 export async function getCaseNotes(caseId: number) {

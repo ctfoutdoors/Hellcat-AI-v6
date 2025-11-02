@@ -275,11 +275,11 @@
 - [x] Add status and priority badges with colors
 
 ### Frontend - Case Details Page
-- [ ] Create case detail view layout
-- [ ] Display all case information
+- [x] Create case detail view layout
+- [x] Display all case information
 - [ ] Add "Capture Proof" button (top right + near tracking ID)
-- [ ] Show timeline of notes and activities
-- [ ] Add status change controls
+- [x] Show timeline of notes and activities
+- [x] Add status change controls
 - [ ] Implement edit mode for case fields
 
 ### Frontend - Create Case Page
@@ -306,3 +306,28 @@
 - [x] Fix SelectContent background - should be solid, not transparent
 - [x] Add proper z-index elevation to dropdown menus (z-index: 50)
 - [x] Add CSS rules for solid popover/listbox backgrounds
+
+
+### Test Data Creation
+- [x] Create dummy cases with various statuses (Draft, Open, Investigating, etc.)
+- [x] Add cases for different carriers (FedEx, UPS, USPS, DHL)
+- [x] Include different case types (Adjustments, Damages, SLA)
+- [x] Add varying priorities and AI success probabilities
+- [x] Seeded 10 test cases successfully
+- [ ] Test all filters and search functionality with real data
+
+
+### Missing Route - Case Detail Page
+- [x] Create CaseDetail page component
+- [x] Add route /cases/:id to App.tsx
+- [x] Display case information, timeline, notes, and activities
+- [x] Add status update functionality
+- [x] Add note/comment functionality
+
+
+### Bug Fixes - Database Schema Missing Tables
+- [x] Create case_notes table in database
+- [x] Create case_activities table in database
+- [x] Fix seed script to handle duplicate entries (cleared existing data)
+- [x] Run database migration to create missing tables
+- [x] Successfully seeded 10 test cases

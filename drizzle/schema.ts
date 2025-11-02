@@ -157,6 +157,11 @@ export const caseActivities = mysqlTable("case_activities", {
   typeIdx: index("type_idx").on(table.activityType),
 }));
 
+export type CaseNote = typeof caseNotes.$inferSelect;
+export type InsertCaseNote = typeof caseNotes.$inferInsert;
+export type CaseActivity = typeof caseActivities.$inferSelect;
+export type InsertCaseActivity = typeof caseActivities.$inferInsert;
+
 export const caseTemplates = mysqlTable("case_templates", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
