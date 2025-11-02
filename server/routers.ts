@@ -124,6 +124,27 @@ export const appRouter = router({
         return await db.getCaseNotes(input.caseId);
       }),
 
+    // Capture Proof
+    captureProof: protectedProcedure
+      .input(z.object({
+        caseId: z.number(),
+        url: z.string().url(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const fileUrl = await db.captureScreenshotProof(
+          input.caseId,
+          input.url,
+          ctx.user.id
+        );
+        return { fileUrl };
+      }),
+
+    getDocuments: protectedProcedure
+      .input(z.object({ caseId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getCaseDocuments(input.caseId);
+      }),
+
     getActivities: protectedProcedure
       .input(z.object({ caseId: z.number() }))
       .query(async ({ input }) => {

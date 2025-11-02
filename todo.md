@@ -382,3 +382,30 @@
 - [ ] Email correspondence from carriers
 - [ ] Screenshots of carrier portals
 - [ ] Shipping labels and receipts
+
+
+## Current Work: Complete Phase 3 Remaining Features
+
+### Feature: Capture Proof Functionality
+- [ ] Add "Capture Proof" button to Case Detail page header
+- [ ] Add "Capture Proof" button near tracking number field
+- [ ] Implement screenshot capture dialog
+- [ ] Allow URL input for tracking pages
+- [ ] Capture screenshot of tracking page
+- [ ] Upload screenshot to S3 storage
+- [ ] Attach screenshot to case as evidence
+- [ ] Display captured proofs in case documents section
+- [ ] Add timestamp and source URL to proof metadata
+
+### Feature: Edit Mode for Case Fields
+- [ ] Add "Edit" button to Case Detail page
+- [ ] Enable inline editing for case title
+- [ ] Enable inline editing for description
+- [ ] Enable inline editing for carrier
+- [ ] Enable inline editing for tracking number
+- [ ] Enable inline editing for claim amount
+- [ ] Enable inline editing for priority
+- [ ] Add validation for required fields
+- [ ] Implement save/cancel buttons
+- [ ] Show success/error messages
+- [ ] Update case activities log when fields are edited

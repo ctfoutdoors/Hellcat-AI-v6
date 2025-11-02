@@ -106,7 +106,7 @@ export async function getUserByOpenId(openId: string) {
 // CASES MODULE - Query Helpers
 // ============================================================================
 
-import { cases, caseNotes, caseActivities, type InsertCase, type InsertCaseNote, type InsertCaseActivity } from "../drizzle/schema";
+import { cases, caseNotes, caseActivities, caseDocuments, type InsertCase, type InsertCaseNote, type InsertCaseActivity } from "../drizzle/schema";
 import { desc, and, like, or, inArray } from "drizzle-orm";
 
 export async function createCase(caseData: InsertCase) {
@@ -466,4 +466,55 @@ export async function getExtractionStats(userId: number) {
   const accuracy = total > 0 ? (accepted / total) * 100 : 0;
 
   return { total, accepted, modified, accuracy };
+}
+
+
+// ==================== CAPTURE PROOF FUNCTIONALITY ====================
+
+export async function captureScreenshotProof(caseId: number, url: string, userId: number): Promise<string> {
+  // In a real implementation, this would use a screenshot service like Puppeteer
+  // For now, we'll simulate the capture and return a placeholder
+  
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // TODO: Implement actual screenshot capture using Puppeteer or similar
+  // const screenshot = await captureScreenshot(url);
+  // const { url: fileUrl } = await storagePut(`case-${caseId}/proof-${Date.now()}.png`, screenshot, 'image/png');
+  
+  // For now, create a placeholder document record
+  const fileName = `tracking-proof-${Date.now()}.png`;
+  const fileUrl = `https://placeholder.com/${fileName}`; // Replace with actual S3 URL
+  
+  // Add document to case
+  await db.insert(caseDocuments).values({
+    caseId,
+    fileName,
+    fileUrl,
+    fileType: 'image/png',
+    fileSize: 0,
+    documentType: 'proof',
+    source: 'system',
+    uploadedBy: userId,
+  });
+  
+  // Log activity
+  await addCaseActivity({
+    caseId,
+    activityType: 'proof_captured',
+    description: `Captured tracking proof from ${new URL(url).hostname}`,
+    performedBy: userId,
+  });
+  
+  return fileUrl;
+}
+
+export async function getCaseDocuments(caseId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return await db.select()
+    .from(caseDocuments)
+    .where(eq(caseDocuments.caseId, caseId))
+    .orderBy(desc(caseDocuments.createdAt));
 }
