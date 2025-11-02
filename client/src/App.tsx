@@ -31,6 +31,8 @@ import ProductIntelligence from "./pages/ProductIntelligence";
 import MarketIntelligence from "./pages/MarketIntelligence";
 import CustomerIntelligence from "./pages/CustomerIntelligence";
 import ThreatIntelligence from "./pages/ThreatIntelligence";
+import InvoiceOCR from "./pages/InvoiceOCR";
+import ImportExport from "./pages/ImportExport";
 
 function Router() {
   return (
@@ -53,6 +55,8 @@ function Router() {
         <Route path="/inventory" component={Inventory} />
         <Route path="/inventory/purchase-orders" component={PurchaseOrders} />
         <Route path="/purchase-orders" component={PurchaseOrders} />
+        <Route path="/invoice-ocr" component={InvoiceOCR} />
+        <Route path="/import-export" component={ImportExport} />
         <Route path="/inventory/receiving" component={Receiving} />
         
         {/* Reports Module */}

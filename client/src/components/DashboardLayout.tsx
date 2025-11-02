@@ -29,6 +29,7 @@ import {
   Palette,
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import VoiceCommand from "./VoiceCommand";
 
 interface MenuItem {
   title: string;
@@ -290,6 +291,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <main className="flex-1 overflow-auto">
         <div className="container mx-auto p-6">{children}</div>
       </main>
+      
+      {/* Voice Command Floating Button */}
+      <VoiceCommand />
     </div>
   );
 }
