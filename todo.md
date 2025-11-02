@@ -246,3 +246,46 @@
 - [ ] report_schedules - Automated report runs
 - [ ] metrics - KPI tracking
 - [ ] dashboards - Custom dashboard configs
+
+
+## Phase 3: Cases Module Core Functionality (Days 3-6)
+
+### Backend - Database Helpers
+- [x] Create case CRUD operations in server/db.ts
+- [x] Add case filtering and search helpers
+- [x] Implement case status transition logic
+- [x] Add case notes and activities helpers
+
+### Backend - tRPC Routers
+- [x] cases.list - Get all cases with filters
+- [x] cases.get - Get single case details
+- [x] cases.create - Create new case
+- [x] cases.update - Update case details
+- [x] cases.updateStatus - Change case status
+- [x] cases.addNote - Add timeline note
+- [x] cases.getNotes - Get case notes
+- [x] cases.getActivities - Get activity log
+
+### Frontend - Cases List Page
+- [x] Build cases table with sorting and filtering
+- [x] Add case type filters (Adjustments, Damages, SLA)
+- [x] Display tracking ID, case number, status
+- [x] Show AI success probability
+- [x] Implement search functionality
+- [x] Add status and priority badges with colors
+
+### Frontend - Case Details Page
+- [ ] Create case detail view layout
+- [ ] Display all case information
+- [ ] Add "Capture Proof" button (top right + near tracking ID)
+- [ ] Show timeline of notes and activities
+- [ ] Add status change controls
+- [ ] Implement edit mode for case fields
+
+### Frontend - Create Case Page
+- [ ] Build case creation form
+- [ ] Add carrier selection dropdown
+- [ ] Implement case type selection
+- [ ] Add tracking ID input with validation
+- [ ] Include order number fields (ShipStation, WooCommerce)
+- [ ] Add claim amount and description fields
