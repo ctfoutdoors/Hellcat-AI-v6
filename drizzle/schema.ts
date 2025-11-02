@@ -210,6 +210,9 @@ export const disputeLetters = mysqlTable("dispute_letters", {
   caseIdx: index("case_idx").on(table.caseId),
 }));
 
+export type DisputeLetter = typeof disputeLetters.$inferSelect;
+export type InsertDisputeLetter = typeof disputeLetters.$inferInsert;
+
 // ============================================================================
 // SHIPMENT & ORDER TABLES
 // ============================================================================
