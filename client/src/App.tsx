@@ -52,6 +52,7 @@ function Router() {
         {/* Inventory Module */}
         <Route path="/inventory" component={Inventory} />
         <Route path="/inventory/purchase-orders" component={PurchaseOrders} />
+        <Route path="/purchase-orders" component={PurchaseOrders} />
         <Route path="/inventory/receiving" component={Receiving} />
         
         {/* Reports Module */}
