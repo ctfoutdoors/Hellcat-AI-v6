@@ -105,3 +105,12 @@
 - [x] Move theme selector from sidebar to Settings page under Design section
 - [x] Fix theme CSS to use proper foreground/background color variables
 - [x] Ensure all text is readable across all 4 themes
+
+
+### Bloomberg Terminal Styling
+- [x] Update color scheme to authentic Bloomberg colors (dark backgrounds, teal/cyan positive, red negative)
+- [x] Implement dense information layout with efficient typography
+- [x] Add monospace font for numerical data
+- [x] Create sharp, professional UI elements (minimal border radius)
+- [x] Implement table styles with subtle dividers
+- [x] Update button and form styles to match Bloomberg aesthetic
