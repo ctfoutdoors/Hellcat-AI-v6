@@ -16,7 +16,9 @@ import CaseSettings from "./pages/CaseSettings";
 import NewCase from "./pages/NewCase";
 import CaseDetail from "./pages/CaseDetail";
 import Orders from "./pages/Orders";
+import OrdersManagement from "./pages/OrdersManagement";
 import Inventory from "./pages/Inventory";
+import InventoryManagement from "./pages/InventoryManagement";
 import PurchaseOrders from "./pages/PurchaseOrders";
 import Receiving from "./pages/Receiving";
 import Reports from "./pages/Reports";
@@ -54,10 +56,10 @@ function Router() {
         <Route path="/cases/settings" component={CasesSettings} />
         
         {/* Orders Module */}
-        <Route path="/orders" component={Orders} />
+        <Route path="/orders" component={OrdersManagement} />
         
         {/* Inventory Module */}
-        <Route path="/inventory" component={Inventory} />
+        <Route path="/inventory" component={InventoryManagement} />
         <Route path="/inventory/purchase-orders" component={PurchaseOrders} />
         <Route path="/purchase-orders" component={PurchaseOrders} />
         <Route path="/invoice-ocr" component={InvoiceOCR} />
