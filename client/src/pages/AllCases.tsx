@@ -39,7 +39,9 @@ import {
   X,
   Filter,
   Save,
-  ChevronDown
+  ChevronDown,
+  Chrome,
+  Zap
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -249,6 +251,13 @@ export default function AllCases() {
               Manage and track all carrier dispute cases
             </p>
           </div>
+          <Link href="/shipstation-auto-import">
+            <Button variant="outline" className="gap-2">
+              <Chrome className="h-4 w-4" />
+              <Zap className="h-3 w-3" />
+              Import from ShipStation
+            </Button>
+          </Link>
           <Link href="/cases/new">
             <Button>
               <Plus className="mr-2 h-4 w-4" />

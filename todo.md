@@ -767,3 +767,22 @@
 - [x] Create case with extracted data and attach screenshot
 - [x] Click "Close" button and continue to next adjustment
 - [x] Handle pagination if adjustments span multiple pages
+
+
+## AI Enhancement Features
+- [x] Auto-categorize cases based on adjustment reason (Inaccurate weight, Wrong dimensions, etc.)
+- [x] Prioritize cases by adjustment amount (High: >$10, Medium: $5-$10, Low: <$5)
+- [x] Enhance case detail view with structured shipment details layout
+- [x] Display tracking number, weight, dimensions, adjustment amount prominently
+- [x] Create AI Activity Dashboard showing successful imports, failures, total adjustments
+- [x] Add real-time "AI Thinking" panel showing reasoning and decision-making process
+- [x] Show AI analysis: "Detected inaccurate weight → High priority → Creating case"
+- [x] Display confidence scores for data extraction
+- [x] Show AI decision tree for categorization logic
+
+## Cases Page Integration
+- [x] Add "Import from ShipStation" button on AllCases page header
+- [x] Link button to ShipStation Auto-Import page
+- [x] Add "Auto-Import" action in Cases submenu
+- [x] Make browser automation triggerable from Cases page
+- [ ] Show import status badge on Cases page during active sync
