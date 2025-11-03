@@ -50,7 +50,7 @@ const menuItems: MenuItem[] = [
     icon: FileText,
     children: [
       { title: "All Cases", path: "/cases" },
-      { title: "Import Cases", path: "/import" },
+      { title: "Import Cases", path: "/import-cases" },
       { title: "Templates", path: "/cases/templates" },
       { title: "Settings", path: "/cases/settings" },
     ],

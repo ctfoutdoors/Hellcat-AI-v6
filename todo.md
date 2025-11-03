@@ -794,3 +794,18 @@
 - [ ] Verify all routes are properly configured
 - [ ] Test application functionality
 - [ ] Ensure server starts without errors
+
+
+### Bug Fix - Missing Import Cases Route
+- [ ] Add /import route to App.tsx for Import Cases page
+- [ ] Verify Import Cases page component exists
+- [ ] Test navigation from sidebar to Import Cases page
+- [ ] Ensure CSV upload functionality works
+
+
+### Bug Fix - Missing Import Cases Route ✅ COMPLETED
+- [x] Add /import route to App.tsx for Import Cases page
+- [x] Verify Import Cases page component exists
+- [x] Test navigation from sidebar to Import Cases page
+- [x] Ensure CSV upload functionality works
+- [x] Fixed path mismatch: Updated DashboardLayout.tsx from "/import" to "/import-cases"
