@@ -756,3 +756,14 @@
 - [x] Add sync history and error logging
 - [x] Create manual sync trigger button
 - [x] Show real-time sync status and progress
+
+### Specific USPS Adjustment Workflow
+- [x] Navigate to https://ship14.shipstation.com/settings/carriers
+- [x] Click 3-dots action menu and select "View Report"
+- [x] Verify landing on https://or.stamps.com/ORReports/default2.aspx
+- [x] Scan page for all "Adjustment ID" links
+- [x] For each Adjustment ID link: click, wait for modal, screenshot, extract data
+- [x] Extract fields: Tracking Number, Adj. Date, Carrier, Service, Weight, Dimensions, Adjustment Amount
+- [x] Create case with extracted data and attach screenshot
+- [x] Click "Close" button and continue to next adjustment
+- [x] Handle pagination if adjustments span multiple pages
