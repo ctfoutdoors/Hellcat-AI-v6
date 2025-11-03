@@ -37,6 +37,7 @@ import CustomerIntelligence from "./pages/CustomerIntelligence";
 import ThreatIntelligence from "./pages/ThreatIntelligence";
 import InvoiceOCR from "./pages/InvoiceOCR";
 import ImportExport from "./pages/ImportExport";
+import ShipStationAutoImport from "./pages/ShipStationAutoImport";
 import Analytics from "./pages/Analytics";
 import SmartPredictions from "./pages/SmartPredictions";
 import AuditTrail from "./pages/AuditTrail";
@@ -64,6 +65,7 @@ function Router() {
         <Route path="/purchase-orders" component={PurchaseOrders} />
         <Route path="/invoice-ocr" component={InvoiceOCR} />
         <Route path="/import-export" component={ImportExport} />
+        <Route path="/shipstation-auto-import" component={ShipStationAutoImport} />
         <Route path="/analytics" component={Analytics} />
         <Route path="/smart-predictions" component={SmartPredictions} />
       <Route path="/audit-trail" component={AuditTrail} />

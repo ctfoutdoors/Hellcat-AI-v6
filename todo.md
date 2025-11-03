@@ -739,3 +739,20 @@
 - [ ] Create reorder point automation
 - [ ] Add inventory reports and analytics
 - [ ] Implement barcode/SKU scanning
+
+
+## ShipStation AI Browser Automation
+- [x] Create ShipStation Auto-Import page with browser automation UI
+- [x] Implement ShipStation login detection and session management
+- [x] Build automated data extraction from ShipStation orders/shipments
+- [x] Add automated hyperlink clicking to navigate order details
+- [x] Implement screenshot capture for order pages and tracking info
+- [x] Extract essential info from screenshots using AI/OCR
+- [x] Attach screenshots as proof/documentation to cases
+- [x] Create smart field mapping (ShipStation → Cases)
+- [x] Implement auto-import with case creation
+- [x] Add tracking status synchronization
+- [x] Build scheduled sync with interval configuration
+- [x] Add sync history and error logging
+- [x] Create manual sync trigger button
+- [x] Show real-time sync status and progress
