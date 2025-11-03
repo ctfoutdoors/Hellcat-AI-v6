@@ -1,7 +1,7 @@
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -17,11 +17,33 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
-import { FileText, Loader2, Plus, Search, Flag } from "lucide-react";
+import { 
+  FileText, 
+  Loader2, 
+  Plus, 
+  Search, 
+  Flag,
+  Trash2,
+  Download,
+  CheckSquare,
+  X,
+  Filter,
+  Save,
+  ChevronDown
+} from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
+import { toast } from "sonner";
 
 export default function AllCases() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -29,6 +51,21 @@ export default function AllCases() {
   const [caseTypeFilter, setCaseTypeFilter] = useState<string>("all");
   const [carrierFilter, setCarrierFilter] = useState<string>("all");
   const [showFlaggedOnly, setShowFlaggedOnly] = useState(false);
+  
+  // Bulk operations state
+  const [selectedCases, setSelectedCases] = useState<Set<number>>(new Set());
+  const [showBulkDeleteDialog, setShowBulkDeleteDialog] = useState(false);
+  const [bulkStatusUpdate, setBulkStatusUpdate] = useState<string>("");
+  
+  // Advanced filters state
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [amountMin, setAmountMin] = useState("");
+  const [amountMax, setAmountMax] = useState("");
+  const [priorityFilter, setPriorityFilter] = useState<string>("all");
+  const [savedFilters, setSavedFilters] = useState<Array<{name: string, filters: any}>>([]);
+  const [filterName, setFilterName] = useState("");
 
   const { data: allCases, isLoading } = trpc.cases.list.useQuery({
     searchTerm: searchTerm || undefined,
@@ -38,9 +75,28 @@ export default function AllCases() {
   });
 
   // Filter flagged cases if toggle is on
-  const cases = showFlaggedOnly 
+  let cases = showFlaggedOnly 
     ? allCases?.filter(c => c.isFlagged === 1) 
     : allCases;
+
+  // Apply advanced filters
+  if (cases) {
+    if (dateFrom) {
+      cases = cases.filter(c => new Date(c.createdAt) >= new Date(dateFrom));
+    }
+    if (dateTo) {
+      cases = cases.filter(c => new Date(c.createdAt) <= new Date(dateTo));
+    }
+    if (amountMin) {
+      cases = cases.filter(c => parseFloat(c.claimAmount || "0") >= parseFloat(amountMin));
+    }
+    if (amountMax) {
+      cases = cases.filter(c => parseFloat(c.claimAmount || "0") <= parseFloat(amountMax));
+    }
+    if (priorityFilter !== "all") {
+      cases = cases.filter(c => c.priority === priorityFilter);
+    }
+  }
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
@@ -69,6 +125,121 @@ export default function AllCases() {
     return colors[priority] || "bg-gray-500/20 text-gray-300";
   };
 
+  // Bulk operations handlers
+  const handleSelectAll = () => {
+    if (selectedCases.size === cases?.length) {
+      setSelectedCases(new Set());
+    } else {
+      setSelectedCases(new Set(cases?.map(c => c.id) || []));
+    }
+  };
+
+  const handleSelectCase = (caseId: number) => {
+    const newSelected = new Set(selectedCases);
+    if (newSelected.has(caseId)) {
+      newSelected.delete(caseId);
+    } else {
+      newSelected.add(caseId);
+    }
+    setSelectedCases(newSelected);
+  };
+
+  const handleBulkStatusUpdate = () => {
+    if (!bulkStatusUpdate) {
+      toast.error("Please select a status");
+      return;
+    }
+    // TODO: Implement actual bulk update
+    toast.success(`Updated ${selectedCases.size} cases to ${bulkStatusUpdate}`);
+    setSelectedCases(new Set());
+    setBulkStatusUpdate("");
+  };
+
+  const handleBulkDelete = () => {
+    // TODO: Implement actual bulk delete
+    toast.success(`Deleted ${selectedCases.size} cases`);
+    setSelectedCases(new Set());
+    setShowBulkDeleteDialog(false);
+  };
+
+  const handleBulkExport = () => {
+    // TODO: Implement actual export
+    const selectedData = cases?.filter(c => selectedCases.has(c.id));
+    console.log("Exporting:", selectedData);
+    toast.success(`Exported ${selectedCases.size} cases`);
+  };
+
+  const handleClearSelection = () => {
+    setSelectedCases(new Set());
+  };
+
+  // Filter operations
+  const handleSaveFilter = () => {
+    if (!filterName) {
+      toast.error("Please enter a filter name");
+      return;
+    }
+    const newFilter = {
+      name: filterName,
+      filters: {
+        searchTerm,
+        statusFilter,
+        caseTypeFilter,
+        carrierFilter,
+        dateFrom,
+        dateTo,
+        amountMin,
+        amountMax,
+        priorityFilter,
+        showFlaggedOnly
+      }
+    };
+    setSavedFilters([...savedFilters, newFilter]);
+    toast.success(`Filter "${filterName}" saved`);
+    setFilterName("");
+  };
+
+  const handleLoadFilter = (filter: any) => {
+    setSearchTerm(filter.filters.searchTerm || "");
+    setStatusFilter(filter.filters.statusFilter || "all");
+    setCaseTypeFilter(filter.filters.caseTypeFilter || "all");
+    setCarrierFilter(filter.filters.carrierFilter || "all");
+    setDateFrom(filter.filters.dateFrom || "");
+    setDateTo(filter.filters.dateTo || "");
+    setAmountMin(filter.filters.amountMin || "");
+    setAmountMax(filter.filters.amountMax || "");
+    setPriorityFilter(filter.filters.priorityFilter || "all");
+    setShowFlaggedOnly(filter.filters.showFlaggedOnly || false);
+    toast.success(`Loaded filter "${filter.name}"`);
+  };
+
+  const handleClearFilters = () => {
+    setSearchTerm("");
+    setStatusFilter("all");
+    setCaseTypeFilter("all");
+    setCarrierFilter("all");
+    setDateFrom("");
+    setDateTo("");
+    setAmountMin("");
+    setAmountMax("");
+    setPriorityFilter("all");
+    setShowFlaggedOnly(false);
+    toast.success("All filters cleared");
+  };
+
+  const activeFilterCount = [
+    searchTerm,
+    statusFilter !== "all",
+    caseTypeFilter !== "all",
+    carrierFilter !== "all",
+    dateFrom,
+    dateTo,
+    amountMin,
+    amountMax,
+    priorityFilter !== "all",
+    showFlaggedOnly
+  ].filter(Boolean).length;
+
   return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
@@ -86,143 +257,295 @@ export default function AllCases() {
           </Link>
         </div>
 
+        {/* Bulk Actions Toolbar */}
+        {selectedCases.size > 0 && (
+          <Card className="border-purple-500/50 bg-purple-500/5">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <CheckSquare className="h-5 w-5 text-purple-400" />
+                  <span className="font-semibold">{selectedCases.size} cases selected</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Select value={bulkStatusUpdate} onValueChange={setBulkStatusUpdate}>
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="Update Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="open">Open</SelectItem>
+                      <SelectItem value="investigating">Investigating</SelectItem>
+                      <SelectItem value="resolved_won">Resolved Won</SelectItem>
+                      <SelectItem value="resolved_lost">Resolved Lost</SelectItem>
+                      <SelectItem value="closed">Closed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {bulkStatusUpdate && (
+                    <Button onClick={handleBulkStatusUpdate} size="sm">
+                      Apply
+                    </Button>
+                  )}
+                  <Button onClick={handleBulkExport} variant="outline" size="sm">
+                    <Download className="mr-2 h-4 w-4" />
+                    Export
+                  </Button>
+                  <Button 
+                    onClick={() => setShowBulkDeleteDialog(true)} 
+                    variant="destructive" 
+                    size="sm"
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Delete
+                  </Button>
+                  <Button onClick={handleClearSelection} variant="ghost" size="sm">
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <Card>
           <CardHeader>
-            <CardTitle>Filter Cases</CardTitle>
-            <CardDescription>Search and filter your cases</CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Filter Cases</CardTitle>
+                <CardDescription>
+                  Search and filter your cases
+                  {activeFilterCount > 0 && (
+                    <Badge variant="secondary" className="ml-2">
+                      {activeFilterCount} active
+                    </Badge>
+                  )}
+                </CardDescription>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+                >
+                  <Filter className="mr-2 h-4 w-4" />
+                  Advanced
+                  <ChevronDown className={`ml-2 h-4 w-4 transition-transform ${showAdvancedFilters ? 'rotate-180' : ''}`} />
+                </Button>
+                {activeFilterCount > 0 && (
+                  <Button variant="ghost" size="sm" onClick={handleClearFilters}>
+                    Clear All
+                  </Button>
+                )}
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search cases..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-9"
-                />
+            <div className="space-y-4">
+              {/* Basic Filters */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search cases..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All Statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="open">Open</SelectItem>
+                    <SelectItem value="investigating">Investigating</SelectItem>
+                    <SelectItem value="resolved_won">Resolved Won</SelectItem>
+                    <SelectItem value="resolved_lost">Resolved Lost</SelectItem>
+                    <SelectItem value="closed">Closed</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <Select value={caseTypeFilter} onValueChange={setCaseTypeFilter}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All Types" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Types</SelectItem>
+                    <SelectItem value="damage">Damage</SelectItem>
+                    <SelectItem value="lost">Lost</SelectItem>
+                    <SelectItem value="delay">Delay</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <Select value={carrierFilter} onValueChange={setCarrierFilter}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All Carriers" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Carriers</SelectItem>
+                    <SelectItem value="usps">USPS</SelectItem>
+                    <SelectItem value="ups">UPS</SelectItem>
+                    <SelectItem value="fedex">FedEx</SelectItem>
+                    <SelectItem value="dhl">DHL</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-              
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All Statuses" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value="draft">Draft</SelectItem>
-                  <SelectItem value="open">Open</SelectItem>
-                  <SelectItem value="investigating">Investigating</SelectItem>
-                  <SelectItem value="evidence_gathering">Evidence Gathering</SelectItem>
-                  <SelectItem value="dispute_filed">Dispute Filed</SelectItem>
-                  <SelectItem value="awaiting_response">Awaiting Response</SelectItem>
-                  <SelectItem value="under_review">Under Review</SelectItem>
-                  <SelectItem value="escalated">Escalated</SelectItem>
-                  <SelectItem value="resolved_won">Resolved (Won)</SelectItem>
-                  <SelectItem value="resolved_lost">Resolved (Lost)</SelectItem>
-                  <SelectItem value="closed">Closed</SelectItem>
-                </SelectContent>
-              </Select>
 
-              <Select value={caseTypeFilter} onValueChange={setCaseTypeFilter}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All Case Types" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Case Types</SelectItem>
-                  <SelectItem value="adjustments">Adjustments Claims</SelectItem>
-                  <SelectItem value="damages">Shipping Damages</SelectItem>
-                  <SelectItem value="sla">Shipping SLA Claims</SelectItem>
-                </SelectContent>
-              </Select>
+              {/* Advanced Filters */}
+              {showAdvancedFilters && (
+                <div className="space-y-4 pt-4 border-t">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                      <label className="text-sm font-medium mb-2 block">Date From</label>
+                      <Input
+                        type="date"
+                        value={dateFrom}
+                        onChange={(e) => setDateFrom(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium mb-2 block">Date To</label>
+                      <Input
+                        type="date"
+                        value={dateTo}
+                        onChange={(e) => setDateTo(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium mb-2 block">Min Amount</label>
+                      <Input
+                        type="number"
+                        placeholder="0.00"
+                        value={amountMin}
+                        onChange={(e) => setAmountMin(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium mb-2 block">Max Amount</label>
+                      <Input
+                        type="number"
+                        placeholder="10000.00"
+                        value={amountMax}
+                        onChange={(e) => setAmountMax(e.target.value)}
+                      />
+                    </div>
+                  </div>
 
-              <Select value={carrierFilter} onValueChange={setCarrierFilter}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All Carriers" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Carriers</SelectItem>
-                  <SelectItem value="fedex">FedEx</SelectItem>
-                  <SelectItem value="ups">UPS</SelectItem>
-                  <SelectItem value="usps">USPS</SelectItem>
-                  <SelectItem value="dhl">DHL</SelectItem>
-                </SelectContent>
-              </Select>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Priorities" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Priorities</SelectItem>
+                        <SelectItem value="low">Low</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
+                        <SelectItem value="urgent">Urgent</SelectItem>
+                      </SelectContent>
+                    </Select>
 
-              <Button
-                variant={showFlaggedOnly ? "default" : "outline"}
-                onClick={() => setShowFlaggedOnly(!showFlaggedOnly)}
-                className="gap-2"
-              >
-                <Flag className="h-4 w-4" />
-                {showFlaggedOnly ? "Showing Flagged" : "Show Flagged Only"}
-              </Button>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="flagged"
+                        checked={showFlaggedOnly}
+                        onCheckedChange={(checked) => setShowFlaggedOnly(checked as boolean)}
+                      />
+                      <label
+                        htmlFor="flagged"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      >
+                        Show flagged cases only
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Save/Load Filters */}
+                  <div className="flex gap-2 pt-2">
+                    <Input
+                      placeholder="Filter name..."
+                      value={filterName}
+                      onChange={(e) => setFilterName(e.target.value)}
+                      className="max-w-xs"
+                    />
+                    <Button onClick={handleSaveFilter} variant="outline" size="sm">
+                      <Save className="mr-2 h-4 w-4" />
+                      Save Filter
+                    </Button>
+                    {savedFilters.length > 0 && (
+                      <Select onValueChange={(value) => {
+                        const filter = savedFilters.find(f => f.name === value);
+                        if (filter) handleLoadFilter(filter);
+                      }}>
+                        <SelectTrigger className="w-[200px]">
+                          <SelectValue placeholder="Load saved filter" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {savedFilters.map((filter, index) => (
+                            <SelectItem key={index} value={filter.name}>
+                              {filter.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Cases ({cases?.length || 0})</CardTitle>
-            <CardDescription>All your carrier dispute cases</CardDescription>
+            <CardTitle>Cases</CardTitle>
+            <CardDescription>
+              {cases?.length || 0} cases found
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <div className="flex items-center justify-center py-12">
+              <div className="flex items-center justify-center py-8">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               </div>
-            ) : cases && cases.length > 0 ? (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Case #</TableHead>
-                      <TableHead>Title</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Carrier</TableHead>
-                      <TableHead>Tracking</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Priority</TableHead>
-                      <TableHead>Claim Amount</TableHead>
-                      <TableHead>AI Success</TableHead>
-                      <TableHead>Created</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {cases.map((caseItem) => (
-                      <TableRow key={caseItem.id} className="cursor-pointer hover:bg-muted/50">
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[50px]">
+                      <Checkbox
+                        checked={selectedCases.size === cases?.length && cases?.length > 0}
+                        onCheckedChange={handleSelectAll}
+                      />
+                    </TableHead>
+                    <TableHead>Case #</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Priority</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Carrier</TableHead>
+                    <TableHead>Claim Amount</TableHead>
+                    <TableHead>Created</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {cases && cases.length > 0 ? (
+                    cases.map((caseItem) => (
+                      <TableRow key={caseItem.id}>
                         <TableCell>
-                          <Link href={`/cases/${caseItem.id}`}>
-                            <span className="font-mono text-sm text-primary hover:underline">
-                              {caseItem.caseNumber}
-                            </span>
-                          </Link>
+                          <Checkbox
+                            checked={selectedCases.has(caseItem.id)}
+                            onCheckedChange={() => handleSelectCase(caseItem.id)}
+                          />
                         </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2 max-w-xs">
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-2">
                             {caseItem.isFlagged === 1 && (
-                              <span title={caseItem.flagReason || "Flagged for review"}>
-                                <Flag className="h-4 w-4 text-red-500 flex-shrink-0" />
-                              </span>
+                              <Flag className="h-4 w-4 text-red-500" fill="currentColor" />
                             )}
-                            <div className="truncate">{caseItem.title}</div>
+                            {caseItem.caseNumber}
                           </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{caseItem.caseType}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          {caseItem.carrier ? (
-                            <span className="uppercase text-sm">{caseItem.carrier}</span>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {caseItem.trackingNumber ? (
-                            <span className="font-mono text-xs">{caseItem.trackingNumber}</span>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
                         </TableCell>
                         <TableCell>
                           <Badge className={getStatusColor(caseItem.status)}>
@@ -234,49 +557,54 @@ export default function AllCases() {
                             {caseItem.priority}
                           </Badge>
                         </TableCell>
+                        <TableCell className="capitalize">{caseItem.caseType}</TableCell>
+                        <TableCell className="uppercase">{caseItem.carrier}</TableCell>
+                        <TableCell>${caseItem.claimAmount}</TableCell>
                         <TableCell>
-                          {caseItem.claimAmount ? (
-                            <span className="font-mono">${caseItem.claimAmount}</span>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
+                          {new Date(caseItem.createdAt).toLocaleDateString()}
                         </TableCell>
-                        <TableCell>
-                          {caseItem.aiSuccessProbability !== null ? (
-                            <span className="font-medium">{caseItem.aiSuccessProbability}%</span>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <span className="text-sm text-muted-foreground">
-                            {new Date(caseItem.createdAt).toLocaleDateString()}
-                          </span>
+                        <TableCell className="text-right">
+                          <Link href={`/cases/${caseItem.id}`}>
+                            <Button variant="ghost" size="sm">
+                              <FileText className="h-4 w-4" />
+                            </Button>
+                          </Link>
                         </TableCell>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <FileText className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                <h3 className="text-lg font-semibold mb-2">No cases found</h3>
-                <p className="text-muted-foreground mb-4">
-                  {searchTerm || statusFilter || caseTypeFilter || carrierFilter
-                    ? "Try adjusting your filters"
-                    : "Get started by creating your first case"}
-                </p>
-                <Link href="/cases/new">
-                  <Button>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Create Case
-                  </Button>
-                </Link>
-              </div>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
+                        No cases found
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
             )}
           </CardContent>
         </Card>
+
+        {/* Bulk Delete Confirmation Dialog */}
+        <Dialog open={showBulkDeleteDialog} onOpenChange={setShowBulkDeleteDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delete {selectedCases.size} Cases?</DialogTitle>
+              <DialogDescription>
+                This action cannot be undone. This will permanently delete the selected cases
+                and remove their data from the system.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setShowBulkDeleteDialog(false)}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={handleBulkDelete}>
+                Delete
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
   );
 }

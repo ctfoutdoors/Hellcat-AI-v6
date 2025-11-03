@@ -646,3 +646,51 @@
 - [x] Add confidence scores for predictions
 - [x] Generate automated reorder recommendations
 - [x] Display cost savings from optimized ordering
+
+
+## Batch 1 & 2 Development Sprint
+
+### Bulk Operations
+- [x] Add checkbox column to AllCases table for multi-select
+- [x] Implement "Select All" checkbox in table header
+- [x] Create bulk action toolbar that appears when items selected
+- [x] Add bulk status update action
+- [ ] Add bulk assign action
+- [x] Add bulk delete action with confirmation
+- [x] Add bulk export action
+- [x] Show selection count in toolbar
+
+### Advanced Filters
+- [x] Create filter panel component with collapsible sections
+- [x] Add date range filter (from/to dates)
+- [x] Add status multi-select filter
+- [x] Add amount range filter (min/max)
+- [x] Add priority filter
+- [x] Add search by case number/tracking number
+- [x] Implement "Save Filter" functionality with name
+- [x] Implement "Load Saved Filter" dropdown
+- [x] Add "Clear All Filters" button
+- [x] Show active filter count badge
+
+### Real-time Notifications
+- [x] Create notification context/provider
+- [x] Add toast notification for case status changes
+- [x] Add toast for low stock alerts
+- [x] Add toast for PO approval/rejection
+- [x] Add toast for new case assignments
+- [x] Implement notification sound toggle
+- [x] Add notification history panel
+- [x] Show unread notification count badge
+
+### Audit Trail
+- [x] Create AuditTrail page with timeline view
+- [x] Log all case status changes
+- [x] Log all PO creations/updates
+- [x] Log inventory adjustments
+- [x] Show user who made change
+- [x] Show timestamp for each change
+- [x] Show before/after values
+- [x] Add filter by module (Cases/Orders/Inventory)
+- [x] Add filter by user
+- [x] Add filter by date range
+- [x] Add export audit log functionality

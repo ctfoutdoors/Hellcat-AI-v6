@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import VoiceCommand from "./VoiceCommand";
+import NotificationPanel from "./NotificationPanel";
 
 interface MenuItem {
   title: string;
@@ -247,8 +248,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           ))}
         </nav>
 
-        {/* Bottom Section: Theme Switcher + User */}
+        {/* Bottom Section: Notifications + Theme + User */}
         <div className="p-2 border-t border-border flex-shrink-0 space-y-2">
+          {/* Notification Bell */}
+          {!collapsed && (
+            <div className="px-2">
+              <NotificationPanel />
+            </div>
+          )}
 
 
           {/* User Section */}

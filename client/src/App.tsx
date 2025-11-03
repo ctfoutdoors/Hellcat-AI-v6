@@ -35,6 +35,7 @@ import InvoiceOCR from "./pages/InvoiceOCR";
 import ImportExport from "./pages/ImportExport";
 import Analytics from "./pages/Analytics";
 import SmartPredictions from "./pages/SmartPredictions";
+import AuditTrail from "./pages/AuditTrail";
 
 function Router() {
   return (
@@ -61,6 +62,7 @@ function Router() {
         <Route path="/import-export" component={ImportExport} />
         <Route path="/analytics" component={Analytics} />
         <Route path="/smart-predictions" component={SmartPredictions} />
+      <Route path="/audit-trail" component={AuditTrail} />
         <Route path="/inventory/receiving" component={Receiving} />
         
         {/* Reports Module */}
