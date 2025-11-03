@@ -786,3 +786,11 @@
 - [x] Add "Auto-Import" action in Cases submenu
 - [x] Make browser automation triggerable from Cases page
 - [ ] Show import status badge on Cases page during active sync
+
+
+## Bug Fix - Application Not Working
+- [ ] Diagnose specific issue preventing application from working
+- [ ] Fix TypeScript errors in server/routers.ts (captureScreenshotProof, getCaseDocuments)
+- [ ] Verify all routes are properly configured
+- [ ] Test application functionality
+- [ ] Ensure server starts without errors
