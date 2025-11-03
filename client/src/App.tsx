@@ -9,6 +9,8 @@ import Dashboard from "./pages/Dashboard";
 import Cases from "./pages/Cases";
 import AllCases from "./pages/AllCases";
 import ImportCases from "./pages/ImportCases";
+import Templates from "./pages/Templates";
+import CasesSettings from "./pages/CasesSettings";
 import CaseTemplates from "./pages/CaseTemplates";
 import CaseSettings from "./pages/CaseSettings";
 import NewCase from "./pages/NewCase";
@@ -47,9 +49,9 @@ function Router() {
         <Route path="/cases" component={AllCases} />
         <Route path="/cases/new" component={NewCase} />
         <Route path="/cases/:id" component={CaseDetail} />
-        <Route path="/import" component={ImportCases} />
-        <Route path="/cases/templates" component={CaseTemplates} />
-        <Route path="/cases/settings" component={CaseSettings} />
+        <Route path="/import-cases" component={ImportCases} />
+      <Route path="/templates" component={Templates} />   <Route path="/cases/templates" component={CaseTemplates} />
+        <Route path="/cases/settings" component={CasesSettings} />
         
         {/* Orders Module */}
         <Route path="/orders" component={Orders} />

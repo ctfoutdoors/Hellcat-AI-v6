@@ -544,7 +544,11 @@ export default function AllCases() {
                             {caseItem.isFlagged === 1 && (
                               <Flag className="h-4 w-4 text-red-500" fill="currentColor" />
                             )}
-                            {caseItem.caseNumber}
+                            <Link href={`/cases/${caseItem.id}`}>
+                              <span className="text-blue-500 hover:text-blue-700 hover:underline cursor-pointer font-medium">
+                                {caseItem.caseNumber}
+                              </span>
+                            </Link>
                           </div>
                         </TableCell>
                         <TableCell>

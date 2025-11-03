@@ -694,3 +694,48 @@
 - [x] Add filter by user
 - [x] Add filter by date range
 - [x] Add export audit log functionality
+
+
+## User-Requested Improvements
+
+### Make Case Numbers Clickable
+- [x] Convert case numbers in AllCases table to clickable links
+- [x] Links should navigate to /cases/:id route
+- [x] Add hover effect to indicate clickability
+
+### Fill Templates Page
+- [x] Create template management interface
+- [x] Add pre-built case templates (Damage, Lost Package, SLA Violation, etc.)
+- [x] Implement create template from existing case
+- [x] Add edit/delete template functionality
+- [x] Add "Use Template" button to create new case from template
+
+### Create Cases Settings Page
+- [x] Create CasesSettings.tsx page
+- [x] Add route for /cases/settings
+- [x] Implement settings for default values, workflows, notifications
+- [x] Add case number format configuration
+- [x] Add auto-assignment rules
+- [x] Add SLA threshold settings
+
+### Replicate SellerCloud Orders Module
+- [ ] Research SellerCloud Orders structure and fields
+- [ ] Create comprehensive orders schema with all SellerCloud fields
+- [ ] Implement order management page with all columns
+- [ ] Add order detail page with complete information
+- [ ] Implement order fulfillment workflow
+- [ ] Add shipping integration fields
+- [ ] Create order status tracking
+- [ ] Add batch processing capabilities
+- [ ] Implement order search and filters
+
+### Replicate SellerCloud Inventory Module
+- [ ] Research SellerCloud Inventory structure and fields
+- [ ] Create comprehensive inventory schema with all SellerCloud fields
+- [ ] Implement inventory management page with all columns
+- [ ] Add SKU management with variants
+- [ ] Implement warehouse/location tracking
+- [ ] Add inventory adjustment workflows
+- [ ] Create reorder point automation
+- [ ] Add inventory reports and analytics
+- [ ] Implement barcode/SKU scanning
