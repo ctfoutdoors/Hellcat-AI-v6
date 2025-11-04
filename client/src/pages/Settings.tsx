@@ -10,8 +10,9 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Palette, Settings as SettingsIcon, Check, X } from "lucide-react";
+import { Palette, Settings as SettingsIcon, Check, X, Package, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 
 export default function Settings() {
   const { theme, setTheme, fontSize, setFontSize, effectiveTheme } = useTheme();
@@ -213,6 +214,22 @@ export default function Settings() {
         </CardContent>
       </Card>
 
+      {/* ShipStation Integration */}
+      <Card className="glass">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Package className="text-primary" size={20} />
+            ShipStation Integration
+          </CardTitle>
+          <CardDescription>
+            Test your ShipStation API connection
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ShipStationConnectionTest />
+        </CardContent>
+      </Card>
+
       {/* Other Settings Sections (Placeholder) */}
       <Card className="glass">
         <CardHeader>
@@ -227,6 +244,122 @@ export default function Settings() {
           </p>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+/**
+ * ShipStation Connection Test Component
+ */
+function ShipStationConnectionTest() {
+  const [testing, setTesting] = useState(false);
+  const [result, setResult] = useState<any>(null);
+
+  const handleTest = async () => {
+    setTesting(true);
+    setResult(null);
+    
+    try {
+      // Call the tRPC endpoint
+      const response = await fetch('/api/trpc/shipstation.testConnection', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+      });
+      
+      const data = await response.json();
+      const testResult = data.result?.data;
+      
+      setResult(testResult);
+      
+      if (testResult?.success) {
+        toast.success('ShipStation Connected!', {
+          description: testResult.message,
+          icon: <Check className="text-green-500" />,
+        });
+      } else {
+        toast.error('Connection Failed', {
+          description: testResult?.message || 'Unknown error',
+          icon: <X className="text-red-500" />,
+        });
+      }
+    } catch (error) {
+      console.error('[ShipStation Test] Error:', error);
+      toast.error('Test Failed', {
+        description: error instanceof Error ? error.message : 'Unknown error',
+        icon: <X className="text-red-500" />,
+      });
+      setResult({ success: false, message: 'Network error' });
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <Button 
+          onClick={handleTest}
+          disabled={testing}
+          className="bg-blue-600 hover:bg-blue-700 text-white"
+        >
+          {testing ? (
+            <>
+              <Loader2 className="mr-2 animate-spin" size={16} />
+              Testing Connection...
+            </>
+          ) : (
+            <>
+              <Package className="mr-2" size={16} />
+              Test Connection
+            </>
+          )}
+        </Button>
+        
+        {result && (
+          <div className="flex items-center gap-2">
+            {result.success ? (
+              <>
+                <Check className="text-green-500" size={20} />
+                <span className="text-sm text-green-500 font-medium">Connected</span>
+              </>
+            ) : (
+              <>
+                <X className="text-red-500" size={20} />
+                <span className="text-sm text-red-500 font-medium">Failed</span>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+      
+      {result && result.success && result.accountInfo && (
+        <div className="p-4 bg-muted/30 rounded-lg space-y-2">
+          <div className="text-sm font-medium">Account Information:</div>
+          <div className="text-xs font-mono space-y-1">
+            <div>Store Count: <span className="text-primary">{result.accountInfo.storeCount}</span></div>
+            {result.accountInfo.stores && result.accountInfo.stores.length > 0 && (
+              <div className="mt-2">
+                <div className="font-medium mb-1">Stores:</div>
+                {result.accountInfo.stores.map((store: any, idx: number) => (
+                  <div key={idx} className="ml-2 text-muted-foreground">
+                    • {store.storeName} (ID: {store.storeId}) - {store.active ? '✅ Active' : '❌ Inactive'}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      
+      {result && !result.success && (
+        <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
+          <div className="text-sm text-red-500 font-medium mb-1">Error Details:</div>
+          <div className="text-xs text-red-400 font-mono">{result.message}</div>
+        </div>
+      )}
     </div>
   );
 }

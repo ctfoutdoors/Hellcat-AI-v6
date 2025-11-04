@@ -294,21 +294,37 @@ export type Shipment = typeof shipments.$inferSelect;
 export const orders = mysqlTable("orders", {
   id: int("id").autoincrement().primaryKey(),
   orderNumber: varchar("orderNumber", { length: 100 }).notNull().unique(),
-  source: varchar("source", { length: 100 }).notNull(),
-  externalId: varchar("externalId", { length: 255 }),
+  source: varchar("source", { length: 100 }).notNull(), // "shipstation", "manual", etc.
+  channel: varchar("channel", { length: 100 }), // "Amazon", "eBay", "Shopify", etc.
+  externalId: varchar("externalId", { length: 255 }), // ShipStation orderId
   customerName: varchar("customerName", { length: 255 }),
   customerEmail: varchar("customerEmail", { length: 320 }),
+  customerPhone: varchar("customerPhone", { length: 50 }),
+  shippingAddress: json("shippingAddress"), // Full address object
   orderDate: timestamp("orderDate").notNull(),
+  shipDate: timestamp("shipDate"),
   totalAmount: decimal("totalAmount", { precision: 10, scale: 2 }),
   shippingCost: decimal("shippingCost", { precision: 10, scale: 2 }),
-  status: varchar("status", { length: 100 }),
-  orderData: json("orderData"),
+  taxAmount: decimal("taxAmount", { precision: 10, scale: 2 }),
+  status: varchar("status", { length: 100 }), // "awaiting_shipment", "shipped", "cancelled", etc.
+  orderItems: json("orderItems"), // Array of items with SKU, name, quantity, price
+  trackingNumber: varchar("trackingNumber", { length: 255 }),
+  carrierCode: varchar("carrierCode", { length: 100 }),
+  serviceCode: varchar("serviceCode", { length: 100 }),
+  shipmentId: int("shipmentId"), // Foreign key to shipments table
+  orderData: json("orderData"), // Full ShipStation order response
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => ({
   orderNumberIdx: index("order_number_idx").on(table.orderNumber),
   sourceIdx: index("source_idx").on(table.source),
+  channelIdx: index("channel_idx").on(table.channel),
+  statusIdx: index("status_idx").on(table.status),
+  trackingIdx: index("tracking_idx").on(table.trackingNumber),
 }));
+
+export type Order = typeof orders.$inferSelect;
+export type InsertOrder = typeof orders.$inferInsert;
 
 export const trackingEvents = mysqlTable("tracking_events", {
   id: int("id").autoincrement().primaryKey(),

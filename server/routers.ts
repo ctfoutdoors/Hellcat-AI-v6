@@ -142,26 +142,36 @@ export const appRouter = router({
   
   // ShipStation Integration
   shipstation: router({
+    testConnection: protectedProcedure
+      .query(async () => {
+        const { testShipStationConnection } = await import('./integrations/shipstation');
+        return await testShipStationConnection();
+      }),
+      
     syncOrders: protectedProcedure
-      .mutation(async ({ ctx }) => {
-        const client = createShipStationClient();
-        if (!client) {
-          throw new Error('ShipStation not configured');
-        }
-        
-        const exceptions = await client.detectExceptions(30);
-        const created = await db.syncShipStationOrders(exceptions);
-        
-        return {
-          success: true,
-          casesCreated: created.length,
-          exceptions: exceptions.length,
-        };
+      .input(z.object({ daysBack: z.number().optional().default(30) }))
+      .mutation(async ({ input }) => {
+        const { syncOrdersFromShipStation } = await import('./db-shipstation-sync');
+        return await syncOrdersFromShipStation(input.daysBack);
+      }),
+      
+    syncShipments: protectedProcedure
+      .input(z.object({ daysBack: z.number().optional().default(30) }))
+      .mutation(async ({ input }) => {
+        const { syncShipmentsFromShipStation } = await import('./db-shipment-sync');
+        return await syncShipmentsFromShipStation(input.daysBack);
       }),
       
     getStatus: protectedProcedure
       .query(async () => {
-        return await db.getShipStationSyncStatus();
+        const { getShipStationSyncStatus } = await import('./db-shipstation-sync');
+        return await getShipStationSyncStatus();
+      }),
+      
+    getShipmentStats: protectedProcedure
+      .query(async () => {
+        const { getShipmentSyncStats } = await import('./db-shipment-sync');
+        return await getShipmentSyncStats();
       }),
   }),
   
@@ -454,6 +464,18 @@ export const appRouter = router({
       const topProducts = await db.getTopProductsByValue(10);
       return { overview, valuation, lowStock, topProducts };
     }),
+
+    syncFromShipStation: protectedProcedure
+      .mutation(async () => {
+        const { syncInventoryFromShipStation } = await import('./db-inventory-sync');
+        return await syncInventoryFromShipStation();
+      }),
+
+    getInventoryStats: protectedProcedure
+      .query(async () => {
+        const { getInventoryStats } = await import('./db-inventory-sync');
+        return await getInventoryStats();
+      }),
 
     byLocation: protectedProcedure
       .input(z.object({ locationId: z.number() }))

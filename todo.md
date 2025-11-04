@@ -1341,3 +1341,77 @@
 - [x] Add success/error toast feedback when theme is applied
 - [x] Fix ThemeContext to apply theme changes immediately (added mount effect + change effect)
 - [ ] Test all 6 themes (System, HellcatAI, Blue, Dark Gray, Night, Light)
+
+## ShipStation API Integration
+
+- [x] Request ShipStation API Key and API Secret via secrets management
+- [x] Create server/integrations/shipstation.ts module
+- [x] Add ShipStation settings section to Settings page
+- [x] Implement connection test endpoint
+- [ ] Add order sync functionality
+- [ ] Add shipment tracking functionality
+- [ ] Display ShipStation connection status in Settings
+
+## Orders Page Enhancement
+
+- [x] Analyze current orders database schema
+- [x] Create ShipStation order sync endpoint
+- [x] Build order sync UI with "Sync from ShipStation" button
+- [x] Display all order fields (channels, customer info, items, totals)
+- [x] Add filtering by channel, status, source
+- [x] Add search by order number, customer name
+- [x] Display shipment tracking information
+- [ ] Match shipments to orders (tracking numbers, carrier info) - needs shipment sync
+- [ ] Show order-to-case linkage if exists - needs case linking UI
+
+## Shipment-to-Order Matching
+
+- [x] Create ShipStation shipment sync function with intelligent matching
+- [x] Fetch shipments from ShipStation API
+- [x] Match shipments to orders using 7 strategies (order number, external ID, order key, notes, customer+date, name+date, tracking)
+- [x] Update orders with tracking number, carrier, service, ship date
+- [x] Display shipment status in Orders table with carrier badges
+- [x] Add "Match Shipments" button to Orders page
+- [x] Show carrier code and ship date in tracking column
+- [ ] Add tracking link to carrier website (future enhancement)
+- [ ] Add carrier logos/icons (future enhancement)
+
+## Inventory Sync from ShipStation
+
+- [x] Create ShipStation inventory sync function
+- [x] Fetch products from ShipStation API
+- [x] Fetch warehouse inventory levels for each product
+- [x] Match inventory to products by SKU
+- [x] Update products table with quantities, cost, price, margin, warehouse info
+- [x] Display inventory levels in Inventory page with stats cards
+- [x] Show warehouse breakdown for each product (up to 2 warehouses visible)
+- [x] Add low stock alerts with color-coded badges (out of stock, low, medium, in stock)
+- [x] Add "Sync from ShipStation" button to Inventory page
+
+## Single Order Import Test
+
+- [ ] Create endpoint to import single recent order from ShipStation
+- [ ] Test importing one order from today
+- [ ] Verify order displays correctly in Orders page with all fields
+- [ ] Check customer info, items, totals, channel, status
+
+## Vite HMR Websocket Error Fix
+
+- [x] Configure Vite HMR to work with proxy environment
+- [x] Update vite.config.ts with proper websocket settings (wss protocol, correct host, port 443)
+- [x] Test HMR connection after restart
+
+## ShipStation Client Configuration Error
+
+- [x] Debug why ShipStation client shows "not configured" error
+- [x] Check environment variable names (Shipstation_API_PK, Shipstation_API_Secret)
+- [x] Add ShipStation credentials to ENV object in server/_core/env.ts
+- [x] Update createShipStationClient() to use ENV object
+- [ ] Test ShipStation connection after fix (user needs to test)
+
+## Test ShipStation Sync
+
+- [x] Create test endpoint to trigger sync programmatically (/api/test-sync)
+- [x] Create diagnostic endpoint to check environment variables (/api/check-env)
+- [x] Execute sync and capture detailed results
+- [x] Report success/failure - RESULT: Environment variables not injected in dev, need deployment

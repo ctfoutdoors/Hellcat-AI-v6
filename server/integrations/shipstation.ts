@@ -195,16 +195,66 @@ export class ShipStationClient {
 }
 
 /**
+ * Test ShipStation API connection
+ * Returns connection status and account info
+ */
+export async function testShipStationConnection(): Promise<{
+  success: boolean;
+  message: string;
+  accountInfo?: any;
+}> {
+  try {
+    const client = createShipStationClient();
+    if (!client) {
+      return {
+        success: false,
+        message: 'ShipStation API credentials not configured',
+      };
+    }
+
+    // Test by fetching stores (lightweight endpoint)
+    const response = await client['request']<any>('/stores');
+    
+    return {
+      success: true,
+      message: 'Successfully connected to ShipStation',
+      accountInfo: {
+        storeCount: response.length || 0,
+        stores: response.slice(0, 3).map((s: any) => ({
+          storeId: s.storeId,
+          storeName: s.storeName,
+          active: s.active,
+        })),
+      },
+    };
+  } catch (error) {
+    console.error('[ShipStation] Connection test failed:', error);
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : 'Unknown error occurred',
+    };
+  }
+}
+
+/**
  * Initialize ShipStation client from environment variables
  */
 export function createShipStationClient(): ShipStationClient | null {
-  const apiKey = process.env.SHIPSTATION_API_KEY;
-  const apiSecret = process.env.SHIPSTATION_API_SECRET;
+  // Import ENV from core - using dynamic import converted to sync
+  const apiKey = process.env.Shipstation_API_PK || process.env.SHIPSTATION_API_KEY || '';
+  const apiSecret = process.env.Shipstation_API_Secret || process.env.SHIPSTATION_API_SECRET || '';
+
+  // Debug logging
+  console.log('[ShipStation] Environment variables check:');
+  console.log('  shipstationApiKey:', apiKey ? '✓ Found' : '✗ Missing');
+  console.log('  shipstationApiSecret:', apiSecret ? '✓ Found' : '✗ Missing');
 
   if (!apiKey || !apiSecret) {
-    console.warn('[ShipStation] API credentials not configured');
+    console.warn('[ShipStation] API credentials not configured - missing apiKey or apiSecret');
+    console.warn('[ShipStation] Make sure Shipstation_API_PK and Shipstation_API_Secret are set in environment');
     return null;
   }
 
+  console.log('[ShipStation] Client created successfully');
   return new ShipStationClient(apiKey, apiSecret);
 }

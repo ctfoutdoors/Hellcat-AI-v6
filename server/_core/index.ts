@@ -35,6 +35,59 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
+  
+  // Diagnostic endpoint to check environment variables
+  app.get("/api/check-env", async (req, res) => {
+    const shipstationVars = Object.keys(process.env)
+      .filter(key => key.toLowerCase().includes('ship'))
+      .reduce((obj, key) => {
+        obj[key] = process.env[key] ? '✓ Set (hidden)' : '✗ Not set';
+        return obj;
+      }, {} as Record<string, string>);
+    
+    res.json({
+      shipstationVars,
+      count: Object.keys(shipstationVars).length,
+      allEnvCount: Object.keys(process.env).length,
+    });
+  });
+  
+  // Test endpoint for ShipStation sync (admin only)
+  app.get("/api/test-sync", async (req, res) => {
+    try {
+      const { syncOrdersFromShipStation } = await import('../db-shipstation-sync');
+      console.log('\n=== Starting ShipStation Sync Test ===\n');
+      
+      const result = await syncOrdersFromShipStation(30);
+      
+      console.log('\n=== Sync Complete ===');
+      console.log('Orders Processed:', result.ordersProcessed);
+      console.log('Orders Created:', result.ordersCreated);
+      console.log('Orders Updated:', result.ordersUpdated);
+      console.log('Errors:', result.errors.length);
+      
+      if (result.errors.length > 0) {
+        console.log('\nError Details:');
+        result.errors.forEach((err, i) => console.log(`  ${i + 1}. ${err}`));
+      }
+      
+      res.json({
+        success: result.success,
+        message: 'Sync completed',
+        result,
+      });
+    } catch (error) {
+      console.error('\n=== Sync Failed ===');
+      console.error('Error:', error);
+      
+      res.status(500).json({
+        success: false,
+        message: error instanceof Error ? error.message : 'Unknown error',
+        error: error instanceof Error ? error.stack : String(error),
+      });
+    }
+  });
+  
   // tRPC API
   app.use(
     "/api/trpc",

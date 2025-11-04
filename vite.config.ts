@@ -36,6 +36,11 @@ export default defineConfig({
       "localhost",
       "127.0.0.1",
     ],
+    hmr: {
+      protocol: 'wss',
+      host: '3000-it8bxob9flrtl0ehnl5zv-c8cb0196.manusvm.computer',
+      clientPort: 443,
+    },
     fs: {
       strict: true,
       deny: ["**/.*"],

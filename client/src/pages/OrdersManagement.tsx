@@ -41,6 +41,8 @@ import {
 import { useState } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
+import { Loader2 } from "lucide-react";
 import { ColumnCustomizer, type Column } from "@/components/ColumnCustomizer";
 
 // Mock data matching SellerCloud structure
@@ -126,6 +128,33 @@ export default function OrdersManagement() {
     amountMax: "",
   });
 
+  // ShipStation sync mutations
+  const syncMutation = trpc.shipstation.syncOrders.useMutation({
+    onSuccess: (result) => {
+      toast.success("ShipStation Sync Complete", {
+        description: `Created: ${result.ordersCreated}, Updated: ${result.ordersUpdated}, Processed: ${result.ordersProcessed}`,
+      });
+      // Refresh page to show new orders
+      window.location.reload();
+    },
+    onError: (error) => {
+      toast.error(`Sync failed: ${error.message}`);
+    },
+  });
+
+  const shipmentSyncMutation = trpc.shipstation.syncShipments.useMutation({
+    onSuccess: (result) => {
+      toast.success("Shipment Matching Complete", {
+        description: `Matched: ${result.ordersMatched}, Unmatched: ${result.ordersUnmatched}`,
+      });
+      // Refresh page to show updated tracking info
+      window.location.reload();
+    },
+    onError: (error) => {
+      toast.error(`Shipment sync failed: ${error.message}`);
+    },
+  });
+
   const handleSelectAll = () => {
     if (selectedOrders.length === mockOrders.length) {
       setSelectedOrders([]);
@@ -191,9 +220,39 @@ export default function OrdersManagement() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline">
-            <Upload className="h-4 w-4 mr-2" />
-            Import
+          <Button
+            variant="outline"
+            onClick={() => syncMutation.mutate({ daysBack: 30 })}
+            disabled={syncMutation.isPending || shipmentSyncMutation.isPending}
+          >
+            {syncMutation.isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Syncing...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Sync Orders
+              </>
+            )}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => shipmentSyncMutation.mutate({ daysBack: 30 })}
+            disabled={syncMutation.isPending || shipmentSyncMutation.isPending}
+          >
+            {shipmentSyncMutation.isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Matching...
+              </>
+            ) : (
+              <>
+                <Truck className="h-4 w-4 mr-2" />
+                Match Shipments
+              </>
+            )}
           </Button>
           <Button variant="outline">
             <Download className="h-4 w-4 mr-2" />
