@@ -24,6 +24,7 @@ import Inventory from "./pages/Inventory";
 import InventoryManagement from "./pages/InventoryManagement";
 import PurchaseOrders from "./pages/PurchaseOrders";
 import Receiving from "./pages/Receiving";
+import StockLevels from "./pages/StockLevels";
 import Reports from "./pages/Reports";
 import WeeklyReports from "./pages/WeeklyReports";
 import PerformanceReports from "./pages/PerformanceReports";
@@ -65,6 +66,7 @@ function Router() {
         
         {/* Inventory Module */}
         <Route path="/inventory" component={InventoryDashboard} />
+        <Route path="/inventory/stock-levels" component={StockLevels} />
         <Route path="/inventory/products" component={ProductsManagement} />
         <Route path="/inventory/purchase-orders" component={PurchaseOrders} />
         <Route path="/purchase-orders" component={PurchaseOrders} />

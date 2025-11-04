@@ -65,7 +65,7 @@ const menuItems: MenuItem[] = [
     title: "Inventory",
     icon: Package,
     children: [
-      { title: "Stock Levels", path: "/inventory" },
+      { title: "Stock Levels", path: "/inventory/stock-levels" },
       { title: "Products", path: "/inventory/products" },
       { title: "Purchase Orders", path: "/purchase-orders" },
       { title: "Receiving", path: "/inventory/receiving" },

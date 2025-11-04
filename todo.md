@@ -1119,3 +1119,18 @@
 - [ ] Add PO items view
 - [ ] Add receipt creation from PO
 - [ ] Add vendor linking
+
+
+## 🎯 CURRENT WORK: Stock Levels Page Implementation
+
+### Stock Levels Page Requirements
+- [x] Create dedicated StockLevels.tsx page component
+- [x] Display inventory counts per SKU with columns: SKU, Product Name, Warehouse, On Hand, Available, Reserved, On Order
+- [x] Add search/filter functionality (by SKU, product name, warehouse, stock status)
+- [x] Implement low-stock alerts with visual indicators
+- [x] Add stock adjustment dialog with reason codes
+- [ ] Show stock movement history per SKU (placeholder button added, needs implementation)
+- [ ] Add bulk actions (export, adjust multiple items) - export/import buttons added, needs backend
+- [x] Update navigation to point Stock Levels to dedicated page instead of InventoryDashboard
+- [x] Add route /inventory/stock-levels to App.tsx
+- [ ] Implement tRPC endpoint for stock levels data if not exists (currently using mock data)
