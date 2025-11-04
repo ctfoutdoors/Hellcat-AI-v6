@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE cases \nADD COLUMN serviceType VARCHAR(100),\nADD COLUMN actualDimensions VARCHAR(100),\nADD COLUMN carrierStatedDimensions VARCHAR(100),\nADD COLUMN dimensionsMismatch BOOLEAN DEFAULT FALSE,\nADD COLUMN closestTubeSize VARCHAR(50),\nADD COLUMN dimensionDifference DECIMAL(10, 2);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user tzGyVcj9oHnaUv9.ef191399657a --database 829qMWRgSL9DBCdhNg3A44 --execute ALTER TABLE cases \nADD COLUMN serviceType VARCHAR(100),\nADD COLUMN actualDimensions VARCHAR(100),\nADD COLUMN carrierStatedDimensions VARCHAR(100),\nADD COLUMN dimensionsMismatch BOOLEAN DEFAULT FALSE,\nADD COLUMN closestTubeSize VARCHAR(50),\nADD COLUMN dimensionDifference DECIMAL(10, 2);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1624
+}

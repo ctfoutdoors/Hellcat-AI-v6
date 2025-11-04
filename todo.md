@@ -1220,3 +1220,47 @@
 - [ ] Implement relevance scoring for search results
 - [ ] Show search result highlights
 - [ ] Add "quick search" autocomplete dropdown
+
+
+## 🎯 CURRENT WORK: HellcatAI Theme & UI Redesign
+
+### Theme Implementation
+- [ ] Create HellcatAI theme with dark slate background (#1e293b, #0f172a)
+- [ ] Use green accent color (#10b981) for primary actions and highlights
+- [ ] Update CSS variables in index.css for HellcatAI theme
+- [ ] Add theme switcher in Settings page
+- [ ] Make theme persistent in localStorage
+- [ ] Update sidebar, header, and navigation colors to match theme
+
+### Case Detail Page Redesign
+- [ ] Redesign with card-based layout (3-column grid)
+- [ ] Add Tracking Information card (tracking ID, carrier, service type, capture proof button)
+- [ ] Add Financial Details card (original amount, adjusted amount, claimed amount, recovered amount)
+- [ ] Add Dimensions card (actual dimensions, carrier stated dimensions, size mismatch warning)
+- [ ] Add AI Expert Review section at bottom
+- [ ] Style buttons to match green theme (Preview PDF, Generate Word, Generate AI)
+- [ ] Add DRAFT badge to case number
+- [ ] Add back arrow navigation
+
+### Missing Case Fields
+- [ ] Add serviceType field to cases table
+- [ ] Add actualDimensions field (length x width x height)
+- [ ] Add carrierStatedDimensions field
+- [ ] Add dimensionsMismatch boolean field
+- [ ] Add closestTubeSize field
+- [ ] Add dimensionDifference field
+- [ ] Update case detail UI to display all new fields
+
+### Quick View Feature
+- [ ] Add eye icon column between case number and status in AllCases table
+- [ ] Implement hover preview card showing key case info
+- [ ] Style preview card with dark background and green accents
+- [ ] Show tracking, financial summary, and status in preview
+- [ ] Position preview card to not overlap table
+
+### Flyover Effects
+- [ ] Add subtle hover effect on case table rows (trading platform style)
+- [ ] Implement smooth transition on hover (background color change)
+- [ ] Add border-left accent color on hover
+- [ ] Ensure hover doesn't interfere with quick view
+

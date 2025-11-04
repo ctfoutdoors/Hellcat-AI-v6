@@ -126,6 +126,14 @@ export const cases = mysqlTable("cases", {
   productQuantity: int("productQuantity"),
   productPrice: decimal("productPrice", { precision: 10, scale: 2 }),
   
+  // Service and dimensions
+  serviceType: varchar("serviceType", { length: 100 }),
+  actualDimensions: varchar("actualDimensions", { length: 100 }),
+  carrierStatedDimensions: varchar("carrierStatedDimensions", { length: 100 }),
+  dimensionsMismatch: boolean("dimensionsMismatch").default(false),
+  closestTubeSize: varchar("closestTubeSize", { length: 50 }),
+  dimensionDifference: decimal("dimensionDifference", { precision: 10, scale: 2 }),
+  
   assignedTo: int("assignedTo"),
   templateId: int("templateId"),
   aiSuccessProbability: int("aiSuccessProbability"),

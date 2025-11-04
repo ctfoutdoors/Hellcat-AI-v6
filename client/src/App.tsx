@@ -113,7 +113,7 @@ function Router() {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="blue">
+      <ThemeProvider defaultTheme="hellcat" switchable>
         <TooltipProvider>
           <Toaster />
           <Router />
