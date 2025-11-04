@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE cases \nADD COLUMN billingAddress1 VARCHAR(255),\nADD COLUMN billingAddress2 VARCHAR(255),\nADD COLUMN billingCity VARCHAR(100),\nADD COLUMN billingState VARCHAR(50),\nADD COLUMN billingZip VARCHAR(20),\nADD COLUMN billingCountry VARCHAR(100);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user tzGyVcj9oHnaUv9.ef191399657a --database 829qMWRgSL9DBCdhNg3A44 --execute ALTER TABLE cases \nADD COLUMN billingAddress1 VARCHAR(255),\nADD COLUMN billingAddress2 VARCHAR(255),\nADD COLUMN billingCity VARCHAR(100),\nADD COLUMN billingState VARCHAR(50),\nADD COLUMN billingZip VARCHAR(20),\nADD COLUMN billingCountry VARCHAR(100);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1645
+}

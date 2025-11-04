@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE cases \nADD COLUMN orderNumber VARCHAR(100),\nADD COLUMN orderDate TIMESTAMP,\nADD COLUMN orderTotal DECIMAL(10, 2),\nADD COLUMN productSku VARCHAR(100),\nADD COLUMN productName VARCHAR(500),\nADD COLUMN productQuantity INT,\nADD COLUMN productPrice DECIMAL(10, 2);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user tzGyVcj9oHnaUv9.ef191399657a --database 829qMWRgSL9DBCdhNg3A44 --execute ALTER TABLE cases \nADD COLUMN orderNumber VARCHAR(100),\nADD COLUMN orderDate TIMESTAMP,\nADD COLUMN orderTotal DECIMAL(10, 2),\nADD COLUMN productSku VARCHAR(100),\nADD COLUMN productName VARCHAR(500),\nADD COLUMN productQuantity INT,\nADD COLUMN productPrice DECIMAL(10, 2);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1889
+}

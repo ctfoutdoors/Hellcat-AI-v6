@@ -1202,12 +1202,12 @@
 ## 🎯 IMMEDIATE: Enhanced Case Data & Search
 
 ### Customer & Order Integration
-- [ ] Add customer name field to cases
-- [ ] Add customer address fields (shipping & billing)
-- [ ] Add order number link to cases
-- [ ] Add order date to cases
-- [ ] Add all ecommerce data fields (SKU, product name, quantity, price)
-- [ ] Update database schema with new fields
+- [x] Add customer name field to cases
+- [x] Add customer address fields (shipping & billing)
+- [x] Add order number link to cases
+- [x] Add order date to cases
+- [x] Add all ecommerce data fields (SKU, product name, quantity, price)
+- [x] Update database schema with new fields
 - [ ] Display customer info in case detail page
 - [ ] Display order info in case detail page
 
