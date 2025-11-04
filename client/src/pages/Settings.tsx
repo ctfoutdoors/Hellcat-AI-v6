@@ -15,6 +15,7 @@ export default function Settings() {
 
   const themeOptions = [
     { value: "system", label: "System", description: "Match your operating system theme" },
+    { value: "hellcat", label: "HellcatAI", description: "Dark slate with vibrant green accents" },
     { value: "blue", label: "Blue (ShipStation)", description: "Default theme with ShipStation green accents" },
     { value: "dark-gray", label: "Dark Gray", description: "Professional dark gray theme" },
     { value: "night", label: "Night (Black)", description: "Off-black theme for OLED displays" },

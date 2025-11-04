@@ -168,29 +168,29 @@ export default function AllCases() {
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-      draft: "bg-gray-500/20 text-gray-300",
-      open: "bg-blue-500/20 text-blue-300",
-      investigating: "bg-yellow-500/20 text-yellow-300",
-      evidence_gathering: "bg-orange-500/20 text-orange-300",
-      dispute_filed: "bg-purple-500/20 text-purple-300",
-      awaiting_response: "bg-cyan-500/20 text-cyan-300",
-      under_review: "bg-indigo-500/20 text-indigo-300",
-      escalated: "bg-red-500/20 text-red-300",
-      resolved_won: "bg-green-500/20 text-green-300",
-      resolved_lost: "bg-red-500/20 text-red-300",
-      closed: "bg-gray-500/20 text-gray-400",
+      draft: "bg-gray-500/20 text-gray-100",
+      open: "bg-blue-500/20 text-blue-100",
+      investigating: "bg-yellow-500/20 text-yellow-100",
+      evidence_gathering: "bg-orange-500/20 text-orange-100",
+      dispute_filed: "bg-purple-500/20 text-purple-100",
+      awaiting_response: "bg-cyan-500/20 text-cyan-100",
+      under_review: "bg-indigo-500/20 text-indigo-100",
+      escalated: "bg-red-500/20 text-red-100",
+      resolved_won: "bg-green-500/20 text-green-100",
+      resolved_lost: "bg-red-500/20 text-red-100",
+      closed: "bg-gray-500/20 text-gray-200",
     };
-    return colors[status] || "bg-gray-500/20 text-gray-300";
+    return colors[status] || "bg-gray-500/20 text-gray-100";
   };
 
   const getPriorityColor = (priority: string) => {
     const colors: Record<string, string> = {
-      low: "bg-blue-500/20 text-blue-300",
-      medium: "bg-yellow-500/20 text-yellow-300",
-      high: "bg-orange-500/20 text-orange-300",
-      urgent: "bg-red-500/20 text-red-300",
+      low: "bg-blue-500/20 text-blue-100",
+      medium: "bg-yellow-500/20 text-yellow-100",
+      high: "bg-orange-500/20 text-orange-100",
+      urgent: "bg-red-500/20 text-red-100",
     };
-    return colors[priority] || "bg-gray-500/20 text-gray-300";
+    return colors[priority] || "bg-gray-500/20 text-gray-100";
   };
 
   // Bulk operations handlers

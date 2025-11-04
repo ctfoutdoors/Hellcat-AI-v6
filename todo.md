@@ -1264,3 +1264,17 @@
 - [ ] Add border-left accent color on hover
 - [ ] Ensure hover doesn't interfere with quick view
 
+
+
+## 🐛 URGENT FIXES
+
+### Badge Text Contrast
+- [x] Fix status badge text contrast (changed from text-*-300 to text-*-100 for better contrast)
+- [x] Ensure all badges use dark text on light backgrounds or light text on dark backgrounds
+- [x] Update Badge component styling for better accessibility
+
+### Settings Theme Selector
+- [x] Add HellcatAI theme option to Settings page theme dropdown
+- [x] Update Settings page to show all available themes (System, HellcatAI, Blue, Dark Gray, Night, Light)
+- [x] Ensure theme selection persists and applies correctly
+
