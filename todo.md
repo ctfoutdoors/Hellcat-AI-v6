@@ -1036,3 +1036,86 @@
 - [ ] Auto-deduct stock on order fulfillment
 - [ ] Link to cases for damaged inventory claims
 - [ ] Sync with ShipStation for order tracking
+
+
+## 🐛 USER-REPORTED BUGS (From Comprehensive Testing)
+
+### Critical Routing Issues
+- [x] Order detail pages return 404 when clicking order numbers (e.g., ORD-2024-001)
+- [x] Need to create /orders/:orderId route and OrderDetail component
+- [ ] Settings route incorrectly goes to /cases/settings causing "Invalid Case ID" error
+- [ ] Need dedicated /settings route
+- [x] Inventory Stock Levels page shows spinning placeholder, never resolves - FIXED: useAuth import was already present
+- [x] Inventory Products page shows spinning placeholder, never resolves - FIXED: useAuth import was already present
+- [x] Receiving page returns 404 error - FIXED: route exists, navigation link was pointing to wrong path
+- [x] Need to create /inventory/receiving route and component - route already exists
+
+### Missing Functionality
+- [ ] Import Orders button not wired - needs to import from integrated channels and deduct stock
+- [ ] Export Orders button not wired - needs to output orders to CSV/ERP
+- [ ] New Order button not wired - needs order creation form with SKU lookup and customer selection
+- [ ] Purchase Order cards not clickable - need PO detail page
+- [ ] PO detail page should show: edit status, view items, create receipts, link to vendors
+
+### Orders Module Enhancements Needed
+- [ ] Order detail page should display: line items, status history, shipment info, inventory deductions
+- [ ] Order creation form with SKU lookup
+- [ ] Customer selection in order form
+- [ ] Order import from integrated channels
+- [ ] Order export to CSV/ERP formats
+- [ ] Stock deduction on order import
+
+### Inventory Module Missing Features
+- [ ] Stock Levels view with current inventory counts per SKU and warehouse
+- [ ] Stock adjustment functionality
+- [ ] Product catalog management (SKU creation, variations, bundles)
+- [ ] Receiving workflow to receive POs into stock
+- [ ] Lot/bin assignment during receiving
+- [ ] Kits/bundles support
+- [ ] Reserved stock tracking
+- [ ] Stock transfers between warehouses
+- [ ] Low-stock alerts system
+- [ ] Multi-channel inventory sync
+
+### Reports Module Enhancements
+- [ ] Weekly Reports page needs actual content (currently placeholder)
+- [ ] Performance Reports page needs actual content (currently placeholder)
+- [ ] Add inventory valuation report
+- [ ] Add order throughput report
+- [ ] Add low-stock items report
+- [ ] Add vendor performance report
+
+### CRM Module Enhancements
+- [ ] Link contacts/companies to orders
+- [ ] Link contacts/companies to purchase orders
+- [ ] Link contacts/companies to cases
+
+### Intelligence Module
+- [ ] Brand Intelligence module shows "under development" message
+- [ ] Implement Brand Intelligence analytics
+- [ ] Add product/brand performance tracking
+- [ ] Add customer sentiment analysis
+- [ ] Add market trends analysis
+
+### Settings Module Missing
+- [ ] Create dedicated Settings page at /settings
+- [ ] Add integration configuration options
+- [ ] Add user roles management
+- [ ] Add warehouse definitions
+- [ ] Add channel connections settings
+- [ ] Add inventory behavior settings (out-of-stock rules)
+
+### UI/UX Issues
+- [ ] Error notifications show "x errors" toast but clicking reveals nothing
+- [ ] Need to surface actual error logs for debugging
+- [ ] Publishing overlay appeared unexpectedly during testing
+- [ ] Ensure publishing modal only appears when intentionally triggered
+- [ ] Fix duplicate/conflicting routes causing blank content
+
+### Purchase Orders Enhancements
+- [ ] Make PO cards clickable
+- [ ] Create PO detail page component
+- [ ] Add PO status editing
+- [ ] Add PO items view
+- [ ] Add receipt creation from PO
+- [ ] Add vendor linking

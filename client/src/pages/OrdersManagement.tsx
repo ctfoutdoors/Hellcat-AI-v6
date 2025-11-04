@@ -399,10 +399,8 @@ export default function OrdersManagement() {
                         />
                       )}
                       {column.id === "orderNumber" && (
-                        <Link href={`/orders/${order.id}`}>
-                          <a className="text-primary hover:underline font-medium">
-                            {order.orderNumber}
-                          </a>
+                        <Link href={`/orders/${order.id}`} className="text-primary hover:underline font-medium">
+                          {order.orderNumber}
                         </Link>
                       )}
                       {column.id === "channelOrderNumber" && (

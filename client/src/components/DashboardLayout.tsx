@@ -68,7 +68,7 @@ const menuItems: MenuItem[] = [
       { title: "Stock Levels", path: "/inventory" },
       { title: "Products", path: "/inventory/products" },
       { title: "Purchase Orders", path: "/purchase-orders" },
-      { title: "Receiving", path: "/receiving" },
+      { title: "Receiving", path: "/inventory/receiving" },
     ],
   },
   {

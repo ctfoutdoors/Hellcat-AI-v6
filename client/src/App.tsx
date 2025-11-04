@@ -19,6 +19,7 @@ import NewCase from "./pages/NewCase";
 import CaseDetail from "./pages/CaseDetail";
 import Orders from "./pages/Orders";
 import OrdersManagement from "./pages/OrdersManagement";
+import OrderDetail from "./pages/OrderDetail";
 import Inventory from "./pages/Inventory";
 import InventoryManagement from "./pages/InventoryManagement";
 import PurchaseOrders from "./pages/PurchaseOrders";
@@ -60,6 +61,7 @@ function Router() {
         
         {/* Orders Module */}
         <Route path="/orders" component={OrdersManagement} />
+        <Route path="/orders/:id" component={OrderDetail} />
         
         {/* Inventory Module */}
         <Route path="/inventory" component={InventoryDashboard} />
