@@ -372,6 +372,76 @@ export const appRouter = router({
       .mutation(async ({ input, ctx }) => {
         return await db.extractCaseDataFromDocument(input, ctx.user.id);
       }),
+
+    // Complaint Management
+    generateComplaint: protectedProcedure
+      .input(z.object({ caseId: z.number() }))
+      .mutation(async ({ input }) => {
+        const caseData = await db.getCaseById(input.caseId);
+        if (!caseData) throw new Error("Case not found");
+
+        const { generateShipStationComplaint } = await import("./services/complaintGenerator");
+        const complaint = await generateShipStationComplaint({
+          caseNumber: caseData.caseNumber,
+          title: caseData.title,
+          description: caseData.description || "",
+          carrier: caseData.carrier || "USPS",
+          trackingNumber: caseData.trackingNumber,
+          claimAmount: caseData.claimAmount ? parseFloat(caseData.claimAmount) : undefined,
+          priority: caseData.priority,
+        });
+
+        return complaint;
+      }),
+
+    sendComplaint: protectedProcedure
+      .input(z.object({
+        caseId: z.number(),
+        recipient: z.string(),
+        subject: z.string(),
+        body: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        // Create complaint record
+        const complaint = await db.createComplaintEmail({
+          caseId: input.caseId,
+          recipient: input.recipient,
+          subject: input.subject,
+          body: input.body,
+          status: "sending",
+        });
+
+        try {
+          // Get primary email account
+          const primaryAccount = await db.getPrimaryEmailAccount();
+          if (!primaryAccount) {
+            throw new Error("No primary email account configured");
+          }
+
+          // Send email via Gmail MCP
+          const { sendEmailViaGmail } = await import("./integrations/gmail");
+          await sendEmailViaGmail({
+            to: [input.recipient],
+            subject: input.subject,
+            content: input.body,
+          });
+
+          // Update status to sent
+          await db.updateComplaintStatus(complaint.id, "sent", new Date());
+
+          return { success: true, complaintId: complaint.id };
+        } catch (error) {
+          // Update status to failed
+          await db.updateComplaintStatus(complaint.id, "failed");
+          throw error;
+        }
+      }),
+
+    getComplaints: protectedProcedure
+      .input(z.object({ caseId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getCaseComplaints(input.caseId);
+      }),
   }),
 });
 

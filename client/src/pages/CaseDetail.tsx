@@ -15,8 +15,13 @@ import {
   MessageSquare,
   Clock,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Mail,
+  Send
 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { EditableField } from "@/components/EditableField";
 import { toast } from "sonner";
 
@@ -24,6 +29,10 @@ export default function CaseDetail() {
   const { id } = useParams();
   const [newNote, setNewNote] = useState("");
   const [newStatus, setNewStatus] = useState("");
+  const [complaintDialogOpen, setComplaintDialogOpen] = useState(false);
+  const [complaintSubject, setComplaintSubject] = useState("");
+  const [complaintBody, setComplaintBody] = useState("");
+  const [complaintRecipient, setComplaintRecipient] = useState("support@shipstation.com");
 
   // Validate and parse ID
   const caseId = id ? parseInt(id, 10) : NaN;
@@ -72,6 +81,45 @@ export default function CaseDetail() {
       }
     }
   });
+
+  const generateComplaintMutation = trpc.cases.generateComplaint.useMutation({
+    onSuccess: (data) => {
+      setComplaintSubject(data.subject);
+      setComplaintBody(data.body);
+      setComplaintDialogOpen(true);
+    },
+    onError: () => {
+      toast.error("Failed to generate complaint email");
+    }
+  });
+
+  const sendComplaintMutation = trpc.cases.sendComplaint.useMutation({
+    onSuccess: () => {
+      toast.success("Complaint sent successfully to ShipStation");
+      setComplaintDialogOpen(false);
+      if (isValidId) {
+        utils.cases.getActivities.invalidate({ caseId });
+      }
+    },
+    onError: () => {
+      toast.error("Failed to send complaint email");
+    }
+  });
+
+  const handleGenerateComplaint = () => {
+    if (!isValidId) return;
+    generateComplaintMutation.mutate({ caseId });
+  };
+
+  const handleSendComplaint = () => {
+    if (!isValidId) return;
+    sendComplaintMutation.mutate({
+      caseId,
+      recipient: complaintRecipient,
+      subject: complaintSubject,
+      body: complaintBody,
+    });
+  };
 
   const handleAddNote = async () => {
     if (!newNote.trim() || !isValidId) return;
@@ -392,6 +440,34 @@ export default function CaseDetail() {
             </CardContent>
           </Card>
 
+          {/* Send Complaint to ShipStation */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center">
+                <Mail className="mr-2 h-4 w-4" />
+                Send Complaint
+              </CardTitle>
+              <CardDescription className="text-xs">
+                AI-generated professional complaint email
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button 
+                onClick={handleGenerateComplaint}
+                disabled={generateComplaintMutation.isPending}
+                className="w-full"
+                variant="default"
+                size="sm"
+              >
+                <Send className="mr-2 h-4 w-4" />
+                {generateComplaintMutation.isPending ? "Generating..." : "Generate & Send to ShipStation"}
+              </Button>
+              <p className="text-xs text-muted-foreground mt-2">
+                Sends to: support@shipstation.com
+              </p>
+            </CardContent>
+          </Card>
+
           {/* Status Update */}
           <Card>
             <CardHeader>
@@ -456,6 +532,61 @@ export default function CaseDetail() {
           </Card>
         </div>
       </div>
+
+      {/* Complaint Email Dialog */}
+      <Dialog open={complaintDialogOpen} onOpenChange={setComplaintDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Send Complaint to ShipStation</DialogTitle>
+            <DialogDescription>
+              Review and edit the AI-generated complaint email before sending
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="recipient">Recipient</Label>
+              <Input
+                id="recipient"
+                value={complaintRecipient}
+                onChange={(e) => setComplaintRecipient(e.target.value)}
+                placeholder="support@shipstation.com"
+              />
+            </div>
+            <div>
+              <Label htmlFor="subject">Subject</Label>
+              <Input
+                id="subject"
+                value={complaintSubject}
+                onChange={(e) => setComplaintSubject(e.target.value)}
+                placeholder="Email subject"
+              />
+            </div>
+            <div>
+              <Label htmlFor="body">Message</Label>
+              <Textarea
+                id="body"
+                value={complaintBody}
+                onChange={(e) => setComplaintBody(e.target.value)}
+                placeholder="Email body"
+                rows={12}
+                className="font-mono text-sm"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setComplaintDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleSendComplaint}
+              disabled={sendComplaintMutation.isPending || !complaintSubject || !complaintBody}
+            >
+              <Send className="mr-2 h-4 w-4" />
+              {sendComplaintMutation.isPending ? "Sending..." : "Send Email"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -470,54 +470,7 @@ export async function getExtractionStats(userId: number) {
 
 
 // ==================== CAPTURE PROOF FUNCTIONALITY ====================
-
-export async function captureScreenshotProof(caseId: number, url: string, userId: number): Promise<string> {
-  // In a real implementation, this would use a screenshot service like Puppeteer
-  // For now, we'll simulate the capture and return a placeholder
-  
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  
-  // TODO: Implement actual screenshot capture using Puppeteer or similar
-  // const screenshot = await captureScreenshot(url);
-  // const { url: fileUrl } = await storagePut(`case-${caseId}/proof-${Date.now()}.png`, screenshot, 'image/png');
-  
-  // For now, create a placeholder document record
-  const fileName = `tracking-proof-${Date.now()}.png`;
-  const fileUrl = `https://placeholder.com/${fileName}`; // Replace with actual S3 URL
-  
-  // Add document to case
-  await db.insert(caseDocuments).values({
-    caseId,
-    fileName,
-    fileUrl,
-    fileType: 'image/png',
-    fileSize: 0,
-    documentType: 'proof',
-    source: 'system',
-    uploadedBy: userId,
-  });
-  
-  // Log activity
-  await addCaseActivity({
-    caseId,
-    activityType: 'proof_captured',
-    description: `Captured tracking proof from ${new URL(url).hostname}`,
-    performedBy: userId,
-  });
-  
-  return fileUrl;
-}
-
-export async function getCaseDocuments(caseId: number) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  
-  return await db.select()
-    .from(caseDocuments)
-    .where(eq(caseDocuments.caseId, caseId))
-    .orderBy(desc(caseDocuments.createdAt));
-}
+// Moved to CASE DOCUMENTS section below
 
 
 // ==================== SHIPSTATION INTEGRATION ====================
@@ -992,4 +945,107 @@ export async function setPrimaryEmailAccount(id: number): Promise<void> {
   await db.update(emailAccounts)
     .set({ isPrimary: true })
     .where(eq(emailAccounts.id, id));
+}
+
+
+// ============================================================================
+// COMPLAINT EMAILS
+// ============================================================================
+
+import { complaintEmails, type ComplaintEmail, type InsertComplaintEmail } from "../drizzle/schema";
+
+export async function createComplaintEmail(complaint: InsertComplaintEmail): Promise<ComplaintEmail> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(complaintEmails).values(complaint);
+  const newId = Number(result[0].insertId);
+  
+  const newComplaint = await db.select().from(complaintEmails).where(eq(complaintEmails.id, newId)).limit(1);
+  if (!newComplaint[0]) throw new Error("Failed to retrieve created complaint email");
+  
+  return newComplaint[0];
+}
+
+export async function getCaseComplaints(caseId: number): Promise<ComplaintEmail[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(complaintEmails)
+    .where(eq(complaintEmails.caseId, caseId))
+    .orderBy(desc(complaintEmails.createdAt));
+}
+
+export async function updateComplaintStatus(id: number, status: string, sentAt?: Date): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const updates: any = { status };
+  if (sentAt) updates.sentAt = sentAt;
+  
+  await db.update(complaintEmails)
+    .set(updates)
+    .where(eq(complaintEmails.id, id));
+}
+
+export async function markComplaintResponseReceived(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(complaintEmails)
+    .set({
+      responseReceived: true,
+      responseReceivedAt: new Date(),
+    })
+    .where(eq(complaintEmails.id, id));
+}
+
+
+// ============================================================================
+// CASE DOCUMENTS
+// ============================================================================
+
+import { caseDocuments, type CaseDocument, type InsertCaseDocument } from "../drizzle/schema";
+
+export async function uploadCaseDocument(document: InsertCaseDocument): Promise<CaseDocument> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(caseDocuments).values(document);
+  const newId = Number(result[0].insertId);
+  
+  const newDoc = await db.select().from(caseDocuments).where(eq(caseDocuments.id, newId)).limit(1);
+  if (!newDoc[0]) throw new Error("Failed to retrieve uploaded document");
+  
+  return newDoc[0];
+}
+
+export async function getCaseDocuments(caseId: number): Promise<CaseDocument[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(caseDocuments)
+    .where(eq(caseDocuments.caseId, caseId))
+    .orderBy(desc(caseDocuments.createdAt));
+}
+
+export async function deleteCaseDocument(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(caseDocuments).where(eq(caseDocuments.id, id));
+}
+
+// Legacy function name for backward compatibility
+export async function captureScreenshotProof(caseId: number, screenshotUrl: string, uploadedBy: number): Promise<CaseDocument> {
+  return await uploadCaseDocument({
+    caseId,
+    fileName: `screenshot-${Date.now()}.png`,
+    fileKey: screenshotUrl,
+    fileUrl: screenshotUrl,
+    fileType: "image/png",
+    fileSize: 0,
+    documentType: "screenshot",
+    uploadedBy,
+  });
 }

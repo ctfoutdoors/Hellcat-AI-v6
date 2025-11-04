@@ -815,6 +815,26 @@ export const emailAccounts = mysqlTable("email_accounts", {
 export type EmailAccount = typeof emailAccounts.$inferSelect;
 export type InsertEmailAccount = typeof emailAccounts.$inferInsert;
 
+export const complaintEmails = mysqlTable("complaint_emails", {
+  id: int("id").autoincrement().primaryKey(),
+  caseId: int("caseId").notNull(),
+  recipient: varchar("recipient", { length: 320 }).notNull(),
+  subject: varchar("subject", { length: 500 }).notNull(),
+  body: text("body").notNull(),
+  status: varchar("status", { length: 50 }).notNull().default("draft"),
+  sentAt: timestamp("sentAt"),
+  responseReceived: boolean("responseReceived").default(false).notNull(),
+  responseReceivedAt: timestamp("responseReceivedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  caseIdx: index("case_idx").on(table.caseId),
+  statusIdx: index("status_idx").on(table.status),
+}));
+
+export type ComplaintEmail = typeof complaintEmails.$inferSelect;
+export type InsertComplaintEmail = typeof complaintEmails.$inferInsert;
+
 // ============================================================================
 // DOCUMENT & TEMPLATE TABLES
 // ============================================================================

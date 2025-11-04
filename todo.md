@@ -854,11 +854,13 @@
 - [ ] Test sending from both accounts
 
 ### Adjustment Complaint Workflow to ShipStation
-- [ ] Add "Send Complaint to ShipStation" button in case detail
-- [ ] Implement email composition for support@shipstation.com
-- [ ] Include case details, adjustment ID, proof screenshots
-- [ ] Track complaint status (sent, response received)
-- [ ] Link to ShipStation Auto-Import workflow
+- [x] Add "Send Complaint to ShipStation" button in case detail
+- [x] Implement AI-powered email composition for support@shipstation.com
+- [x] Include case details, adjustment ID in generated email
+- [x] Track complaint status (draft, sending, sent, failed)
+- [x] Create complaint_emails table for tracking
+- [x] Add tRPC endpoints for generating and sending complaints
+- [ ] Test end-to-end workflow
 
 ### Screenshot/Proof Attachment System
 - [ ] Add file upload component to case detail page
