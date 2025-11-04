@@ -1333,3 +1333,11 @@
 - [ ] Ensure all existing functionality remains intact
 - [ ] Match HellcatAI theme styling
 
+
+## CRITICAL BUG - Theme Not Applying
+
+- [ ] Theme selection in Settings dropdown doesn't apply visually (stays on blue theme)
+- [x] Add "Apply Changes" button to Settings page for theme changes
+- [x] Add success/error toast feedback when theme is applied
+- [x] Fix ThemeContext to apply theme changes immediately (added mount effect + change effect)
+- [ ] Test all 6 themes (System, HellcatAI, Blue, Dark Gray, Night, Light)

@@ -1058,9 +1058,6 @@ import {
   inventoryLocations,
   inventoryStock,
   stockMovements,
-  pricingHistory,
-  supplierPerformance,
-  productAnalytics,
 } from "../drizzle/schema";
 
 export type Product = typeof products.$inferSelect;

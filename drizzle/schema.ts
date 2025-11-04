@@ -176,6 +176,9 @@ export const caseDocuments = mysqlTable("case_documents", {
   sourceIdx: index("source_idx").on(table.source),
 }));
 
+export type CaseDocument = typeof caseDocuments.$inferSelect;
+export type InsertCaseDocument = typeof caseDocuments.$inferInsert;
+
 export const caseNotes = mysqlTable("case_notes", {
   id: int("id").autoincrement().primaryKey(),
   caseId: int("caseId").notNull(),

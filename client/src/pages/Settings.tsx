@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import {
   Select,
@@ -8,10 +9,18 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Palette, Settings as SettingsIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Palette, Settings as SettingsIcon, Check, X } from "lucide-react";
+import { toast } from "sonner";
 
 export default function Settings() {
-  const { theme, setTheme, fontSize, setFontSize } = useTheme();
+  const { theme, setTheme, fontSize, setFontSize, effectiveTheme } = useTheme();
+  
+  // Track pending changes
+  const [pendingTheme, setPendingTheme] = useState<typeof theme>(theme);
+  const [pendingFontSize, setPendingFontSize] = useState<typeof fontSize>(fontSize);
+  
+  const hasChanges = pendingTheme !== theme || pendingFontSize !== fontSize;
 
   const themeOptions = [
     { value: "system", label: "System", description: "Match your operating system theme" },
@@ -29,8 +38,60 @@ export default function Settings() {
     { value: "extra-large", label: "Extra Large", description: "17px base size" },
   ];
 
-  const currentTheme = themeOptions.find(t => t.value === theme);
-  const currentFontSize = fontSizeOptions.find(f => f.value === fontSize);
+  const currentTheme = themeOptions.find(t => t.value === pendingTheme);
+  const currentFontSize = fontSizeOptions.find(f => f.value === pendingFontSize);
+
+  const handleApplyChanges = () => {
+    try {
+      // Apply theme
+      if (pendingTheme !== theme) {
+        console.log("[Settings] Applying theme:", pendingTheme);
+        setTheme(pendingTheme as any);
+        
+        // Force immediate DOM update
+        const root = window.document.documentElement;
+        const effectiveValue = pendingTheme === "system" 
+          ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "blue")
+          : pendingTheme;
+        
+        root.setAttribute("data-theme", effectiveValue);
+        localStorage.setItem("hellcat-theme", pendingTheme);
+        
+        console.log("[Settings] Theme applied. data-theme attribute:", root.getAttribute("data-theme"));
+      }
+      
+      // Apply font size
+      if (pendingFontSize !== fontSize) {
+        console.log("[Settings] Applying font size:", pendingFontSize);
+        setFontSize(pendingFontSize as any);
+        
+        // Force immediate DOM update
+        const root = window.document.documentElement;
+        root.setAttribute("data-font-size", pendingFontSize);
+        localStorage.setItem("hellcat-font-size", pendingFontSize);
+      }
+      
+      // Success feedback
+      toast.success("Settings Applied", {
+        description: `Theme: ${currentTheme?.label}, Font: ${currentFontSize?.label}`,
+        icon: <Check className="text-green-500" />,
+      });
+    } catch (error) {
+      console.error("[Settings] Error applying changes:", error);
+      toast.error("Failed to Apply Settings", {
+        description: "Please try again or refresh the page",
+        icon: <X className="text-red-500" />,
+      });
+    }
+  };
+
+  const handleReset = () => {
+    setPendingTheme(theme);
+    setPendingFontSize(fontSize);
+    toast.info("Changes Discarded", {
+      description: "Settings reset to current values",
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -61,7 +122,7 @@ export default function Settings() {
             <Label htmlFor="theme-select" className="text-base font-medium">
               Color Theme
             </Label>
-            <Select value={theme} onValueChange={(value: any) => setTheme(value)}>
+            <Select value={pendingTheme} onValueChange={(value: any) => setPendingTheme(value)}>
               <SelectTrigger id="theme-select" className="w-full max-w-md">
                 <SelectValue />
               </SelectTrigger>
@@ -81,6 +142,12 @@ export default function Settings() {
                 {currentTheme.description}
               </p>
             )}
+            {pendingTheme !== theme && (
+              <p className="text-sm text-amber-500 flex items-center gap-1">
+                <span>⚠️</span>
+                <span>Unsaved changes - click Apply Changes to update</span>
+              </p>
+            )}
           </div>
           
           {/* Font Size Selector */}
@@ -88,7 +155,7 @@ export default function Settings() {
             <Label htmlFor="font-size-select" className="text-base font-medium">
               Font Size
             </Label>
-            <Select value={fontSize} onValueChange={(value: any) => setFontSize(value)}>
+            <Select value={pendingFontSize} onValueChange={(value: any) => setPendingFontSize(value)}>
               <SelectTrigger id="font-size-select" className="w-full max-w-md">
                 <SelectValue />
               </SelectTrigger>
@@ -108,6 +175,40 @@ export default function Settings() {
                 {currentFontSize.description}
               </p>
             )}
+            {pendingFontSize !== fontSize && (
+              <p className="text-sm text-amber-500 flex items-center gap-1">
+                <span>⚠️</span>
+                <span>Unsaved changes - click Apply Changes to update</span>
+              </p>
+            )}
+          </div>
+
+          {/* Apply/Reset Buttons */}
+          {hasChanges && (
+            <div className="flex gap-3 pt-4 border-t border-border">
+              <Button 
+                onClick={handleApplyChanges}
+                className="bg-green-600 hover:bg-green-700 text-white"
+              >
+                <Check className="mr-2" size={16} />
+                Apply Changes
+              </Button>
+              <Button 
+                onClick={handleReset}
+                variant="outline"
+              >
+                <X className="mr-2" size={16} />
+                Discard Changes
+              </Button>
+            </div>
+          )}
+          
+          {/* Debug Info (can be removed later) */}
+          <div className="mt-4 p-3 bg-muted/30 rounded text-xs font-mono space-y-1">
+            <div>Current Theme: <span className="text-primary">{theme}</span></div>
+            <div>Effective Theme: <span className="text-primary">{effectiveTheme}</span></div>
+            <div>Pending Theme: <span className="text-amber-500">{pendingTheme}</span></div>
+            <div>DOM data-theme: <span className="text-primary">{typeof window !== 'undefined' ? document.documentElement.getAttribute('data-theme') : 'N/A'}</span></div>
           </div>
         </CardContent>
       </Card>

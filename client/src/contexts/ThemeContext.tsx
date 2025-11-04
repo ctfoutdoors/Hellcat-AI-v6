@@ -40,6 +40,20 @@ export function ThemeProvider({
   
   const effectiveTheme = theme === "system" ? systemTheme : theme;
 
+  // Apply theme immediately on mount (before React hydration)
+  useEffect(() => {
+    const root = window.document.documentElement;
+    const storedTheme = localStorage.getItem("hellcat-theme") as Theme;
+    if (storedTheme) {
+      const effective = storedTheme === "system" 
+        ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "blue")
+        : storedTheme;
+      root.setAttribute("data-theme", effective);
+      console.log("[ThemeContext] Initial theme applied from localStorage:", storedTheme, "Effective:", effective);
+    }
+  }, []); // Run once on mount
+
+  // Update theme when it changes
   useEffect(() => {
     console.log("[ThemeContext] Setting theme:", theme, "Effective:", effectiveTheme);
     const root = window.document.documentElement;
