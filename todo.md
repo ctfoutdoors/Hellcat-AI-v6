@@ -894,3 +894,112 @@
 - [ ] Verify ShipStation import → Case creation → Complaint sending
 - [ ] Test email monitoring → Auto-case creation
 - [ ] Verify letter generation → PDF export → Email sending
+
+
+## 🏭 AI-Powered Inventory Management System
+
+### Database Schema Enhancement
+- [x] Create products table (SKU, name, description, cost, price, category)
+- [x] Create inventory_locations table (warehouse, shelf, bin locations)
+- [x] Create inventory_stock table (product, location, quantity, reserved)
+- [x] Create stock_movements table (in/out/adjustment/transfer tracking)
+- [x] Add pricing history table for cost tracking
+- [x] Add supplier performance tracking table
+- [x] Add product analytics table (velocity, turnover, margin)
+- [x] Enhance products with cost, price, margin, supplier fields
+- [x] Add reorder calculations fields (lead time, safety stock)
+
+### AI Analytics Engine
+- [x] Create AI demand forecasting service
+- [x] Implement reorder point calculator (AI-based)
+- [x] Build shipping time predictor
+- [x] Create profit margin analyzer
+- [x] Implement dead stock identifier
+- [x] Build sales velocity calculator
+- [x] Create seasonal trend analyzer
+- [x] Create comprehensive implementation roadmap
+
+### Backend Implementation
+- [ ] Add product CRUD helper functions to db.ts
+- [ ] Add stock movement tracking with real-time updates
+- [ ] Add inventory query functions (by location, low stock, etc.)
+- [ ] Create tRPC inventory router with all endpoints
+- [ ] Add barcode/SKU search functionality
+- [ ] Implement real-time inventory valuation calculator
+- [ ] Add supplier performance tracking functions
+- [ ] Create order fulfillment location optimizer
+
+### Frontend - Live Inventory Dashboard
+- [ ] Create real-time inventory overview with live updates
+- [ ] Show total inventory value (live calculation)
+- [ ] Display inventory by location with drill-down
+- [ ] Show low stock alerts with AI reorder suggestions
+- [ ] Display recent stock movements timeline
+- [ ] Add quick search by SKU/barcode
+- [ ] Show top products by value/velocity
+- [ ] Display dead stock warnings
+- [ ] Add profit margin analytics cards
+- [ ] Show reserved vs available quantities
+
+### Frontend - Product Management
+- [ ] Create products list page with advanced filters
+- [ ] Add product detail page with analytics
+- [ ] Show product velocity and turnover metrics
+- [ ] Display profit margin and pricing history
+- [ ] Implement add new product form with AI suggestions
+- [ ] Add bulk import from CSV
+- [ ] Add product image upload
+- [ ] Show supplier information and lead times
+- [ ] Display reorder point and quantity recommendations
+
+### Frontend - Smart PO & Receiving
+- [ ] Create PO list with status tracking
+- [ ] Add AI-powered PO generation (auto-calculate quantities)
+- [ ] Implement receiving workflow with barcode scanning
+- [ ] Show expected vs actual delivery times
+- [ ] Track variance (ordered vs received)
+- [ ] Display supplier performance metrics
+- [ ] Add quality control checkpoints
+- [ ] Auto-update stock on receiving
+
+### Frontend - Stock Management
+- [ ] Create stock adjustment page with reason tracking
+- [ ] Add stock transfer between locations
+- [ ] Show real-time stock levels during transfer
+- [ ] Add stock take/audit functionality
+- [ ] Show complete stock movement history with filters
+
+### Reports & Analytics
+- [ ] Real-time inventory valuation dashboard
+- [ ] Stock aging report with dead stock identification
+- [ ] Turnover analysis by product/category
+- [ ] Low stock report with AI reorder recommendations
+- [ ] Movement history report with trends
+- [ ] Supplier performance scorecard
+- [ ] Profit margin analysis by product
+- [ ] Sales velocity trends
+- [ ] Demand forecasting reports
+
+### Order Fulfillment Intelligence
+- [ ] AI recommends optimal fulfillment location per order
+- [ ] Show which warehouse has stock for each order
+- [ ] Calculate shipping cost from each location
+- [ ] Suggest split orders if needed
+- [ ] Track order location and placement
+- [ ] Real-time order fulfillment dashboard
+
+### Dynamic Pricing Management
+- [ ] Cost tracking with automatic margin calculation
+- [ ] Pricing history and trend analysis
+- [ ] Bulk pricing tier management
+- [ ] Profit optimization suggestions
+- [ ] Competitor price comparison (manual input)
+- [ ] Price change impact simulator
+
+### Integration
+- [ ] Link products to orders with auto-deduction
+- [ ] Reserve stock when order is placed
+- [ ] Release reserved stock on order cancellation
+- [ ] Auto-deduct stock on order fulfillment
+- [ ] Link to cases for damaged inventory claims
+- [ ] Sync with ShipStation for order tracking

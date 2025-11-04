@@ -1,0 +1,9 @@
+{
+  "query": "\n-- Add fields to products table individually\nALTER TABLE products ADD COLUMN IF NOT EXISTS cost DECIMAL(10,2) NOT NULL DEFAULT 0;\nALTER TABLE products ADD COLUMN IF NOT EXISTS price DECIMAL(10,2) NOT NULL DEFAULT 0;\nALTER TABLE products ADD COLUMN IF NOT EXISTS margin DECIMAL(5,2);\nALTER TABLE products ADD COLUMN IF NOT EXISTS supplier VARCHAR(255);\nALTER TABLE products ADD COLUMN IF NOT EXISTS supplierSku VARCHAR(200);\nALTER TABLE products ADD COLUMN IF NOT EXISTS leadTimeDays INT DEFAULT 7;\nALTER TABLE products ADD COLUMN IF NOT EXISTS lastCostUpdate TIMESTAMP;\nALTER TABLE products ADD COLUMN IF NOT EXISTS barcode VARCHAR(200);\nALTER TABLE products ADD COLUMN IF NOT EXISTS imageUrl VARCHAR(1000);\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user tzGyVcj9oHnaUv9.ef191399657a --database 829qMWRgSL9DBCdhNg3A44 --execute \n-- Add fields to products table individually\nALTER TABLE products ADD COLUMN IF NOT EXISTS cost DECIMAL(10,2) NOT NULL DEFAULT 0;\nALTER TABLE products ADD COLUMN IF NOT EXISTS price DECIMAL(10,2) NOT NULL DEFAULT 0;\nALTER TABLE products ADD COLUMN IF NOT EXISTS margin DECIMAL(5,2);\nALTER TABLE products ADD COLUMN IF NOT EXISTS supplier VARCHAR(255);\nALTER TABLE products ADD COLUMN IF NOT EXISTS supplierSku VARCHAR(200);\nALTER TABLE products ADD COLUMN IF NOT EXISTS leadTimeDays INT DEFAULT 7;\nALTER TABLE products ADD COLUMN IF NOT EXISTS lastCostUpdate TIMESTAMP;\nALTER TABLE products ADD COLUMN IF NOT EXISTS barcode VARCHAR(200);\nALTER TABLE products ADD COLUMN IF NOT EXISTS imageUrl VARCHAR(1000);\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1825
+}
