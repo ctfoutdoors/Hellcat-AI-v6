@@ -26,6 +26,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { trpc } from "@/lib/trpc";
 import { 
   FileText, 
@@ -44,7 +46,8 @@ import {
   Zap,
   ArrowUpDown,
   ArrowUp,
-  ArrowDown
+  ArrowDown,
+  Eye
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -594,6 +597,7 @@ export default function AllCases() {
                         onCheckedChange={handleSelectAll}
                       />
                     </TableHead>
+                    <TableHead className="w-[50px] text-center">Quick View</TableHead>
                     <TableHead>Case #</TableHead>
                     <SortableHeader column="status">Status</SortableHeader>
                     <SortableHeader column="priority">Priority</SortableHeader>
@@ -607,15 +611,74 @@ export default function AllCases() {
                 <TableBody>
                   {cases && cases.length > 0 ? (
                     cases.map((caseItem) => (
-                      <TableRow 
-                        key={caseItem.id}
-                        className="group cursor-pointer transition-all duration-200 hover:bg-accent/5 hover:border-l-4 hover:border-l-primary hover:shadow-[0_0_15px_rgba(16,185,129,0.1)] relative"
-                      >
+                      <Tooltip key={caseItem.id}>
+                        <TooltipTrigger asChild>
+                          <TableRow 
+                            className="group cursor-pointer transition-all duration-200 hover:bg-accent/5 hover:border-l-4 hover:border-l-primary hover:shadow-[0_0_15px_rgba(16,185,129,0.1)] relative"
+                          >
                         <TableCell>
                           <Checkbox
                             checked={selectedCases.has(caseItem.id)}
                             onCheckedChange={() => handleSelectCase(caseItem.id)}
                           />
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <button className="p-1 hover:bg-accent rounded transition-colors">
+                                <Eye className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                              </button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-96 p-4" side="right" align="start">
+                              <div className="space-y-3">
+                                <div className="flex items-start justify-between">
+                                  <div>
+                                    <h4 className="font-semibold text-lg">{caseItem.caseNumber}</h4>
+                                    <p className="text-sm text-muted-foreground">{caseItem.title}</p>
+                                  </div>
+                                  <div className="flex gap-2">
+                                    <Badge className={getStatusColor(caseItem.status)} variant="secondary">
+                                      {caseItem.status.replace(/_/g, " ")}
+                                    </Badge>
+                                    <Badge className={getPriorityColor(caseItem.priority)} variant="secondary">
+                                      {caseItem.priority}
+                                    </Badge>
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2 text-sm">
+                                  <div>
+                                    <span className="text-muted-foreground">Carrier:</span>
+                                    <p className="font-medium uppercase">{caseItem.carrier}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-muted-foreground">Tracking:</span>
+                                    <p className="font-medium">{caseItem.trackingNumber || 'N/A'}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-muted-foreground">Claim Amount:</span>
+                                    <p className="font-medium text-primary">${caseItem.claimAmount}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-muted-foreground">Type:</span>
+                                    <p className="font-medium capitalize">{caseItem.caseType}</p>
+                                  </div>
+                                </div>
+                                {caseItem.description && (
+                                  <div>
+                                    <span className="text-sm text-muted-foreground">Description:</span>
+                                    <p className="text-sm mt-1 line-clamp-3">{caseItem.description}</p>
+                                  </div>
+                                )}
+                                <div className="pt-2 border-t">
+                                  <Link href={`/cases/${caseItem.id}`}>
+                                    <button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 py-2 px-4 rounded text-sm font-medium transition-colors">
+                                      View Full Details
+                                    </button>
+                                  </Link>
+                                </div>
+                              </div>
+                            </PopoverContent>
+                          </Popover>
                         </TableCell>
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
@@ -630,7 +693,13 @@ export default function AllCases() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge className={getStatusColor(caseItem.status)}>
+                          <Badge 
+                            className={`${getStatusColor(caseItem.status)} ${
+                              new Date().getTime() - new Date(caseItem.updatedAt).getTime() < 3600000 
+                                ? 'animate-pulse' 
+                                : ''
+                            }`}
+                          >
                             {caseItem.status.replace(/_/g, " ")}
                           </Badge>
                         </TableCell>
@@ -653,6 +722,11 @@ export default function AllCases() {
                           </Link>
                         </TableCell>
                       </TableRow>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="text-xs">
+                          Last updated: {new Date(caseItem.updatedAt).toLocaleString()}
+                        </TooltipContent>
+                      </Tooltip>
                     ))
                   ) : (
                     <TableRow>

@@ -107,7 +107,7 @@ export async function getUserByOpenId(openId: string) {
 // ============================================================================
 
 import { cases, caseNotes, caseActivities, caseDocuments, orders, type InsertCase, type InsertCaseNote, type InsertCaseActivity } from "../drizzle/schema";
-import { desc, and, like, or, inArray } from "drizzle-orm";
+import { like, inArray } from "drizzle-orm";
 
 export async function createCase(caseData: InsertCase) {
   const db = await getDb();
@@ -1005,7 +1005,7 @@ export async function markComplaintResponseReceived(id: number): Promise<void> {
 // CASE DOCUMENTS
 // ============================================================================
 
-import { caseDocuments, type CaseDocument, type InsertCaseDocument } from "../drizzle/schema";
+import { type CaseDocument, type InsertCaseDocument } from "../drizzle/schema";
 
 export async function uploadCaseDocument(document: InsertCaseDocument): Promise<CaseDocument> {
   const db = await getDb();

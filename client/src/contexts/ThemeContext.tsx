@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
-export type Theme = "system" | "blue" | "dark-gray" | "night" | "light";
+export type Theme = "system" | "hellcat" | "blue" | "dark-gray" | "night" | "light";
 export type FontSize = "small" | "medium" | "large" | "extra-large";
 
 type ThemeContextType = {
@@ -31,7 +31,7 @@ export function ThemeProvider({
   });
   
   // Detect system theme preference
-  const [systemTheme, setSystemTheme] = useState<"blue" | "light">(() => {
+  const [systemTheme, setSystemTheme] = useState<"hellcat" | "blue" | "dark-gray" | "night" | "light">(() => {
     if (typeof window !== "undefined" && window.matchMedia) {
       return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "blue";
     }

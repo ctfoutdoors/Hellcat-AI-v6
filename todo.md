@@ -9,9 +9,14 @@
 - [x] Server restarted successfully and running on port 3000
 
 ### 🚧 Active Issues to Fix Now
-- [ ] Voice Command dialog appearing unexpectedly - needs investigation (low priority - it's just a floating button)
-- [x] TypeScript showing stale cache errors - RESOLVED: Runtime server working fine, only tsc watch has stale cache (doesn't affect functionality)
-- [ ] Need to verify all navigation links work correctly
+- [x] Fix HellcatAI theme not applying correctly (theme selector shows it but doesn't apply dark slate + green colors)
+- [ ] Add elegant 3D silver icons for each main menu item
+- [ ] Rename "Cases" menu to "Shipping Management" throughout entire codebase
+- [ ] Audit all pages and subpages for double menu issues
+- [ ] Check for 404 errors on all routes
+- [ ] Verify all page functions are properly wired
+- [ ] Fix TypeScript spread operator errors proactively
+- [ ] Improve TypeScript error handling approach (actually fix errors, don't ignore them)
 
 ### 📋 Next Immediate Priorities
 1. [ ] Investigate Voice Command auto-open behavior
@@ -1289,4 +1294,42 @@
 - [x] Add subtle shadow/glow effect (green glow with 15px blur)
 - [x] Ensure effect works with all themes (uses semantic color tokens)
 - [x] Test hover effect doesn't interfere with clickable elements (cursor-pointer added)
+
+
+
+## 🎯 COMPREHENSIVE CASE TABLE ENHANCEMENTS
+
+### Quick View Column
+- [ ] Add new column between checkbox and case number with eye icon
+- [ ] Implement hover trigger on eye icon
+- [ ] Create preview card component showing case summary
+- [ ] Display key info in preview: tracking, carrier, claim amount, status, priority, description
+- [ ] Position preview card to avoid viewport overflow
+- [ ] Add smooth fade-in/out animation for preview card
+- [ ] Ensure preview doesn't block other interactions
+
+### Pulsing Status Animation
+- [ ] Detect newly created cases (created within last 24 hours)
+- [ ] Detect recently updated cases (updated within last hour)
+- [ ] Add subtle pulsing animation to status badge for new/updated cases
+- [ ] Use CSS keyframes for smooth pulse effect
+- [ ] Ensure animation doesn't distract from content
+- [ ] Stop pulsing after case is viewed/acknowledged
+
+### Last Updated Tooltip
+- [ ] Add Tooltip component to table rows
+- [ ] Calculate and format relative time (e.g., "Updated 5 minutes ago")
+- [ ] Display tooltip on row hover
+- [ ] Position tooltip near cursor or row
+- [ ] Include exact timestamp in tooltip
+- [ ] Ensure tooltip doesn't interfere with other hover effects
+
+### Case Detail Card Layout
+- [ ] Redesign CaseDetail page with card-based sections
+- [ ] Create Tracking Information card (tracking ID, carrier, service type, capture proof button)
+- [ ] Create Financial Details card (original, adjusted, claimed, recovered amounts)
+- [ ] Create Dimensions card (actual vs carrier stated, mismatch detection, tube size)
+- [ ] Add AI Expert Review section with generate button
+- [ ] Ensure all existing functionality remains intact
+- [ ] Match HellcatAI theme styling
 

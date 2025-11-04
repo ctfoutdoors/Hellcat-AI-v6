@@ -117,10 +117,9 @@ export interface KitComponent {
   cost: number;
 }
 
-export interface Product {
+export interface Product extends ProductIdentifiers {
   // Core Identifiers
   id: number;
-  ...ProductIdentifiers;
   
   // Basic Information
   productName: string;
