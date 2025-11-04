@@ -29,6 +29,7 @@ import CRMCompanies from "./pages/CRMCompanies";
 import CRMDeals from "./pages/CRMDeals";
 import CRMAnalytics from "./pages/CRMAnalytics";
 import Settings from "./pages/Settings";
+import EmailAccountsSettings from "./pages/EmailAccountsSettings";
 import BrandIntelligence from "./pages/BrandIntelligence";
 import CompetitorIntelligence from "./pages/CompetitorIntelligence";
 import ProductIntelligence from "./pages/ProductIntelligence";
@@ -92,6 +93,7 @@ function Router() {
         
         {/* Settings Module */}
         <Route path="/settings" component={Settings} />
+        <Route path="/settings/email-accounts" component={EmailAccountsSettings} />
         <Route path="/settings/email-templates" component={Settings} />
         <Route path="/settings/integrations" component={Settings} />
         

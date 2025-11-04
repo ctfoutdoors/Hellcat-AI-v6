@@ -898,3 +898,98 @@ export async function createPurchaseOrder(po: any) {
 export async function receivePurchaseOrder(poId: number, userId: number) {
   return { success: true };
 }
+
+
+// ============================================================================
+// EMAIL ACCOUNTS
+// ============================================================================
+
+import { emailAccounts, type EmailAccount, type InsertEmailAccount } from "../drizzle/schema";
+
+export async function listEmailAccounts(): Promise<EmailAccount[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(emailAccounts).orderBy(desc(emailAccounts.isPrimary), emailAccounts.email);
+}
+
+export async function getEmailAccountById(id: number): Promise<EmailAccount | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const results = await db.select().from(emailAccounts).where(eq(emailAccounts.id, id)).limit(1);
+  return results[0];
+}
+
+export async function getPrimaryEmailAccount(): Promise<EmailAccount | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const results = await db.select().from(emailAccounts)
+    .where(and(eq(emailAccounts.isPrimary, true), eq(emailAccounts.isActive, true)))
+    .limit(1);
+  return results[0];
+}
+
+export async function createEmailAccount(account: InsertEmailAccount): Promise<EmailAccount> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // If this is being set as primary, unset all other primary accounts first
+  if (account.isPrimary) {
+    await db.update(emailAccounts)
+      .set({ isPrimary: false })
+      .where(eq(emailAccounts.isPrimary, true));
+  }
+  
+  const result = await db.insert(emailAccounts).values(account);
+  const newId = Number(result[0].insertId);
+  
+  const newAccount = await getEmailAccountById(newId);
+  if (!newAccount) throw new Error("Failed to retrieve created email account");
+  
+  return newAccount;
+}
+
+export async function updateEmailAccount(id: number, updates: Partial<InsertEmailAccount>): Promise<EmailAccount> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // If setting as primary, unset all other primary accounts first
+  if (updates.isPrimary === true) {
+    await db.update(emailAccounts)
+      .set({ isPrimary: false })
+      .where(eq(emailAccounts.isPrimary, true));
+  }
+  
+  await db.update(emailAccounts)
+    .set(updates)
+    .where(eq(emailAccounts.id, id));
+  
+  const updated = await getEmailAccountById(id);
+  if (!updated) throw new Error("Failed to retrieve updated email account");
+  
+  return updated;
+}
+
+export async function deleteEmailAccount(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(emailAccounts).where(eq(emailAccounts.id, id));
+}
+
+export async function setPrimaryEmailAccount(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Unset all primary flags
+  await db.update(emailAccounts)
+    .set({ isPrimary: false })
+    .where(eq(emailAccounts.isPrimary, true));
+  
+  // Set the specified account as primary
+  await db.update(emailAccounts)
+    .set({ isPrimary: true })
+    .where(eq(emailAccounts.id, id));
+}

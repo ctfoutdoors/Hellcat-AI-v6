@@ -51,6 +51,7 @@ const menuItems: MenuItem[] = [
     children: [
       { title: "All Cases", path: "/cases" },
       { title: "Import Cases", path: "/import-cases" },
+      { title: "Import from ShipStation", path: "/shipstation-auto-import" },
       { title: "Templates", path: "/cases/templates" },
       { title: "Settings", path: "/cases/settings" },
     ],
@@ -105,6 +106,7 @@ const menuItems: MenuItem[] = [
     icon: SettingsIcon,
     children: [
       { title: "General", path: "/settings" },
+      { title: "Email Accounts", path: "/settings/email-accounts" },
       { title: "Email Templates", path: "/settings/email-templates" },
       { title: "Integrations", path: "/settings/integrations" },
     ],

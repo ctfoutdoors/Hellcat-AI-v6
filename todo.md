@@ -809,3 +809,86 @@
 - [x] Test navigation from sidebar to Import Cases page
 - [x] Ensure CSV upload functionality works
 - [x] Fixed path mismatch: Updated DashboardLayout.tsx from "/import" to "/import-cases"
+
+
+### Add ShipStation Auto-Import to Navigation Menu
+- [ ] Add "Import from ShipStation" link to Cases submenu in DashboardLayout
+- [ ] Verify link appears in sidebar under Cases section
+- [ ] Test navigation to /shipstation-auto-import page
+- [ ] Ensure link is prominently displayed for easy access
+
+
+### Fix Duplicate React Keys in ShipStation Auto-Import
+- [ ] Find where timestamp keys are being duplicated in ShipStationAutoImport.tsx
+- [ ] Replace duplicate keys with unique identifiers
+- [ ] Verify no React key warnings in console
+- [ ] Test page renders correctly without errors
+
+
+### Stamps.com API Integration for Balance/Transaction Reports
+- [ ] Create Stamps.com SOAP API client module
+- [ ] Implement AuthenticateUser method
+- [ ] Implement GetURL method with ReportsBalances URLType
+- [ ] Add Stamps.com credentials to environment variables
+- [ ] Update ShipStation Auto-Import to use GetURL for direct report access
+- [ ] Test API authentication and URL retrieval
+- [ ] Verify Balance and Transaction Report opens correctly
+
+
+### Workflow Verification Tasks
+- [ ] Verify screenshot capture and attachment in case detail page
+- [ ] Verify dispute letter template exists and generates correctly
+- [ ] Verify Gmail monitoring integration works
+- [ ] Verify multi-account Google authentication for different email
+- [ ] Test end-to-end workflow: screenshot → letter → email monitoring
+
+
+### Multi-Account Gmail System
+- [x] Create email_accounts table in database schema
+- [x] Add email accounts settings page UI
+- [x] Implement primary account selector checkbox
+- [ ] Configure primary account: family@hmdrompt.com
+- [ ] Configure secondary account: herve@catchthefever.com
+- [ ] Add Gmail OAuth authentication for both accounts
+- [ ] Update email sending to use configured primary account
+- [ ] Test sending from both accounts
+
+### Adjustment Complaint Workflow to ShipStation
+- [ ] Add "Send Complaint to ShipStation" button in case detail
+- [ ] Implement email composition for support@shipstation.com
+- [ ] Include case details, adjustment ID, proof screenshots
+- [ ] Track complaint status (sent, response received)
+- [ ] Link to ShipStation Auto-Import workflow
+
+### Screenshot/Proof Attachment System
+- [ ] Add file upload component to case detail page
+- [ ] Create documents table for storing proof files
+- [ ] Implement S3 upload for screenshots/PDFs
+- [ ] Display attached proofs in case detail
+- [ ] Allow multiple file attachments per case
+
+### AI Dispute Letter Generation
+- [ ] Create letter templates with company letterhead
+- [ ] Implement AI letter generation using LLM
+- [ ] Add Google Docs integration for template editing
+- [ ] Generate PDF from letter template
+- [ ] Add "Generate Dispute Letter" button in case detail
+- [ ] Allow editing before sending
+
+### Tube Certification Tracking
+- [ ] Add tube certification field to cases
+- [ ] Link certification documents to cases
+- [ ] Add certification status tracking
+- [ ] Display certification info in case detail
+
+### Complete Menu & Navigation
+- [ ] Verify all submenus are accessible
+- [ ] Ensure all cards link to correct pages
+- [ ] Test all workflow paths
+- [ ] Add missing sub-pages
+
+### Workflow Verification
+- [ ] Test adjustment verification flow end-to-end
+- [ ] Verify ShipStation import → Case creation → Complaint sending
+- [ ] Test email monitoring → Auto-case creation
+- [ ] Verify letter generation → PDF export → Email sending

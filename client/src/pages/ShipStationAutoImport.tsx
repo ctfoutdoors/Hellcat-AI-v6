@@ -75,6 +75,9 @@ interface AdjustmentRecord {
   caseId?: string;
 }
 
+let thoughtIdCounter = 0;
+let logIdCounter = 0;
+
 export default function ShipStationAutoImport() {
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("idle");
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>("disconnected");
@@ -432,8 +435,9 @@ export default function ShipStationAutoImport() {
   };
 
   const addAIThought = (thought: string, action: string, confidence: number, reasoning: string[]) => {
+    thoughtIdCounter++;
     const newThought: AIThought = {
-      id: Date.now(),
+      id: thoughtIdCounter,
       timestamp: new Date(),
       thought,
       action,
@@ -444,8 +448,9 @@ export default function ShipStationAutoImport() {
   };
 
   const addLog = (action: string, status: "success" | "error" | "info", details: string, screenshot?: string, adjustmentId?: string) => {
+    logIdCounter++;
     const newLog: SyncLog = {
-      id: Date.now(),
+      id: logIdCounter,
       timestamp: new Date(),
       action,
       status,

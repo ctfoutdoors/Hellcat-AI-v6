@@ -797,6 +797,24 @@ export const dataSources = mysqlTable("data_sources", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
+export const emailAccounts = mysqlTable("email_accounts", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  displayName: varchar("displayName", { length: 255 }),
+  provider: varchar("provider", { length: 50 }).notNull(), // 'gmail', 'outlook', etc.
+  isPrimary: boolean("isPrimary").default(false).notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
+  mcpServerName: varchar("mcpServerName", { length: 100 }), // MCP server identifier for this account
+  lastSyncedAt: timestamp("lastSyncedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  primaryIdx: index("primary_idx").on(table.isPrimary),
+}));
+
+export type EmailAccount = typeof emailAccounts.$inferSelect;
+export type InsertEmailAccount = typeof emailAccounts.$inferInsert;
+
 // ============================================================================
 // DOCUMENT & TEMPLATE TABLES
 // ============================================================================

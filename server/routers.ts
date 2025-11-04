@@ -24,6 +24,8 @@ import * as db from "./db";
 
 import { createShipStationClient } from './integrations/shipstation';
 import { monitorCarrierEmails, getGmailMonitoringStatus } from './integrations/gmail';
+import { getStampsCredentials, getBalanceReportURL, authenticateStamps, getStampsURL } from './stampscom';
+import type { URLType } from './stampscom';
 
 export const appRouter = router({
   orders: router({
@@ -60,6 +62,62 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+  }),
+
+  // Email Accounts Management
+  emailAccounts: router({
+    list: protectedProcedure
+      .query(async () => {
+        return await db.listEmailAccounts();
+      }),
+    
+    getPrimary: protectedProcedure
+      .query(async () => {
+        return await db.getPrimaryEmailAccount();
+      }),
+    
+    create: protectedProcedure
+      .input(z.object({
+        email: z.string().email(),
+        displayName: z.string().optional(),
+        provider: z.string(),
+        isPrimary: z.boolean().optional(),
+        mcpServerName: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        return await db.createEmailAccount({
+          ...input,
+          isActive: true,
+        });
+      }),
+    
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        email: z.string().email().optional(),
+        displayName: z.string().optional(),
+        isPrimary: z.boolean().optional(),
+        isActive: z.boolean().optional(),
+        mcpServerName: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...updates } = input;
+        return await db.updateEmailAccount(id, updates);
+      }),
+    
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteEmailAccount(input.id);
+        return { success: true };
+      }),
+    
+    setPrimary: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.setPrimaryEmailAccount(input.id);
+        return { success: true };
+      }),
   }),
 
   // Gmail Monitoring
@@ -104,6 +162,79 @@ export const appRouter = router({
     getStatus: protectedProcedure
       .query(async () => {
         return await db.getShipStationSyncStatus();
+      }),
+  }),
+  
+  // Stamps.com API Integration
+  stampscom: router({
+    // Get authenticated URL to Balance and Transaction Report
+    getBalanceReportURL: protectedProcedure
+      .query(async () => {
+        try {
+          const credentials = getStampsCredentials();
+          const url = await getBalanceReportURL(credentials);
+          return { success: true, url };
+        } catch (error: any) {
+          return { 
+            success: false, 
+            error: error.message || 'Failed to get Balance Report URL'
+          };
+        }
+      }),
+    
+    // Get authenticated URL to any Stamps.com page
+    getURL: protectedProcedure
+      .input(z.object({
+        urlType: z.enum([
+          'HomePage',
+          'AccountSettingsPage',
+          'EditCostCodesPage',
+          'OnlineReportsPage',
+          'HelpPage',
+          'OnlineReportingHistory',
+          'OnlineReportingRefund',
+          'OnlineReportingPickup',
+          'OnlineReportingSCAN',
+          'OnlineReportingClaim',
+          'ReportsBalances',
+          'ReportsExpenses',
+          'ReportsPrints',
+        ] as const),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const credentials = getStampsCredentials();
+          const { authenticator } = await authenticateStamps(credentials);
+          const { url } = await getStampsURL(authenticator, input.urlType as URLType);
+          return { success: true, url };
+        } catch (error: any) {
+          return { 
+            success: false, 
+            error: error.message || 'Failed to get Stamps.com URL'
+          };
+        }
+      }),
+    
+    // Test authentication
+    testAuth: protectedProcedure
+      .query(async () => {
+        try {
+          const credentials = getStampsCredentials();
+          const { accountInfo } = await authenticateStamps(credentials);
+          return { 
+            success: true, 
+            accountInfo: {
+              customerId: accountInfo.customerId,
+              meterNumber: accountInfo.meterNumber,
+              availablePostage: accountInfo.postageBalance.availablePostage,
+            }
+          };
+        } catch (error: any) {
+          return { 
+            success: false, 
+            error: error.message || 'Authentication failed'
+          };
+        }
       }),
   }),
   
