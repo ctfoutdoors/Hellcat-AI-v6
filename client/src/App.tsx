@@ -7,6 +7,7 @@ import DashboardLayout from "./components/DashboardLayout";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Dashboard from "./pages/Dashboard";
 import InventoryDashboard from "./pages/InventoryDashboard";
+import ProductsManagement from "./pages/ProductsManagement";
 import Cases from "./pages/Cases";
 import AllCases from "./pages/AllCases";
 import ImportCases from "./pages/ImportCases";
@@ -49,7 +50,6 @@ function Router() {
     <DashboardLayout>
       <Switch>
         <Route path={"/"} component={Dashboard} />
-      <Route path={"/inventory"} component={InventoryDashboard} />       
         {/* Cases Module */}
         <Route path="/cases" component={AllCases} />
         <Route path="/cases/new" component={NewCase} />
@@ -62,7 +62,8 @@ function Router() {
         <Route path="/orders" component={OrdersManagement} />
         
         {/* Inventory Module */}
-        <Route path="/inventory" component={InventoryManagement} />
+        <Route path="/inventory" component={InventoryDashboard} />
+        <Route path="/inventory/products" component={ProductsManagement} />
         <Route path="/inventory/purchase-orders" component={PurchaseOrders} />
         <Route path="/purchase-orders" component={PurchaseOrders} />
         <Route path="/invoice-ocr" component={InvoiceOCR} />

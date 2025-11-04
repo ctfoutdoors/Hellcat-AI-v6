@@ -448,9 +448,38 @@ button:active:not(:disabled), .button:active:not(:disabled) {
 /* Fix dropdown transparency - ensure solid backgrounds */
 [data-radix-select-content],
 [data-radix-popper-content-wrapper],
+[data-radix-dialog-content],
+[data-radix-dialog-overlay],
 [role="listbox"],
-[role="menu"] {
+[role="menu"],
+[role="dialog"],
+.select-content,
+.popover-content,
+.dialog-content {
   background: hsl(var(--popover)) !important;
   border: 1px solid hsl(var(--border)) !important;
   z-index: 50 !important;
+}
+
+/* Ensure dialog overlays are semi-transparent */
+[data-radix-dialog-overlay] {
+  background: rgba(0, 0, 0, 0.8) !important;
+}
+
+/* Fix Voice Command dialog specifically */
+[data-radix-dialog-content] {
+  background: hsl(var(--card)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+}
+
+/* Ensure all Select components have solid backgrounds */
+[data-radix-select-viewport] {
+  background: hsl(var(--popover)) !important;
+}
+
+/* Fix sidebar navigation menu transparency */
+nav,
+aside,
+.sidebar {
+  background: hsl(var(--background)) !important;
 }
