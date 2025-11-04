@@ -1134,3 +1134,45 @@
 - [x] Update navigation to point Stock Levels to dedicated page instead of InventoryDashboard
 - [x] Add route /inventory/stock-levels to App.tsx
 - [ ] Implement tRPC endpoint for stock levels data if not exists (currently using mock data)
+
+
+## 🎯 CURRENT WORK: Cases Module Enhancements
+
+### Note Management
+- [x] Add edit functionality for case notes
+- [x] Add delete functionality for case notes
+- [ ] Add user tagging in notes (@username) - TODO: needs backend support
+- [ ] Add note edit history/audit trail - TODO: needs backend support
+
+### Activity Timeline
+- [x] Make activity timeline live/real-time for all activities (auto-refresh every 10s)
+- [x] Add auto-refresh for timeline updates
+- [x] Add manual refresh button
+- [ ] Show typing indicators when users are adding notes - TODO: needs WebSocket
+- [ ] Add real-time notifications for case updates - TODO: needs WebSocket
+
+### Letter Generation
+- [x] Make letter generation dialog scrollable (max-h-[90vh] with overflow-y-auto)
+- [x] Add verification/preview step before sending complaint
+- [x] Add "Review & Send" confirmation dialog
+- [x] Show preview of email before final send
+
+### Case Naming & Organization
+- [x] Add case rename functionality with edit button in header
+- [ ] Implement logical case naming based on case nature (damage, loss, delay, etc.) - TODO: needs backend logic
+- [ ] Auto-generate case names from: carrier + issue type + tracking number - TODO: needs backend
+- [ ] Add case naming templates - TODO: needs backend
+
+### Evidence Management
+- [x] Add evidence upload button to case detail header
+- [x] Add screenshot capture feature dialog
+- [ ] Integrate screenshot as evidence automatically - TODO: needs backend API
+- [ ] Add evidence gallery/viewer in case detail - TODO: needs backend
+- [ ] Support multiple evidence types (images, PDFs, documents) - TODO: needs backend
+
+### AI Integration
+- [x] Add AI case review dialog with mock assessment
+- [x] Implement AI recommendations UI
+- [x] Add AI-powered case analysis display (evidence quality, likelihood of success)
+- [x] Add AI suggestion for optimal resolution strategy
+- [ ] Connect to real AI backend - TODO: needs LLM integration

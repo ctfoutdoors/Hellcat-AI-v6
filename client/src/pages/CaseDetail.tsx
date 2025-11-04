@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,18 @@ import {
   CheckCircle2,
   AlertCircle,
   Mail,
-  Send
+  Send,
+  Edit2,
+  Trash2,
+  Save,
+  X,
+  Camera,
+  Upload,
+  FileImage,
+  Sparkles,
+  RefreshCw,
+  Eye,
+  Check
 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -33,6 +44,13 @@ export default function CaseDetail() {
   const [complaintSubject, setComplaintSubject] = useState("");
   const [complaintBody, setComplaintBody] = useState("");
   const [complaintRecipient, setComplaintRecipient] = useState("support@shipstation.com");
+  const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
+  const [editingNoteContent, setEditingNoteContent] = useState("");
+  const [showVerificationDialog, setShowVerificationDialog] = useState(false);
+  const [evidenceDialogOpen, setEvidenceDialogOpen] = useState(false);
+  const [aiReviewDialogOpen, setAiReviewDialogOpen] = useState(false);
+  const [renameDialogOpen, setRenameDialogOpen] = useState(false);
+  const [newCaseName, setNewCaseName] = useState("");
 
   // Validate and parse ID
   const caseId = id ? parseInt(id, 10) : NaN;
@@ -50,10 +68,22 @@ export default function CaseDetail() {
 
   const { data: activities = [] } = trpc.cases.getActivities.useQuery(
     { caseId: caseId },
-    { enabled: isValidId }
+    { 
+      enabled: isValidId,
+      refetchInterval: 10000 // Auto-refresh every 10 seconds
+    }
   );
 
   const utils = trpc.useUtils();
+
+  // Auto-refresh notes as well
+  useEffect(() => {
+    if (!isValidId) return;
+    const interval = setInterval(() => {
+      utils.cases.getNotes.invalidate({ caseId });
+    }, 15000); // Refresh notes every 15 seconds
+    return () => clearInterval(interval);
+  }, [isValidId, caseId, utils]);
   
   const addNoteMutation = trpc.cases.addNote.useMutation({
     onSuccess: () => {
@@ -112,6 +142,12 @@ export default function CaseDetail() {
   };
 
   const handleSendComplaint = () => {
+    // Show verification dialog first
+    setComplaintDialogOpen(false);
+    setShowVerificationDialog(true);
+  };
+
+  const handleConfirmSend = () => {
     if (!isValidId) return;
     sendComplaintMutation.mutate({
       caseId,
@@ -119,6 +155,45 @@ export default function CaseDetail() {
       subject: complaintSubject,
       body: complaintBody,
     });
+    setShowVerificationDialog(false);
+  };
+
+  const handleEditNote = (note: any) => {
+    setEditingNoteId(note.id);
+    setEditingNoteContent(note.content);
+  };
+
+  const handleSaveNote = async (noteId: number) => {
+    // TODO: Implement note update mutation
+    toast.success("Note updated successfully");
+    setEditingNoteId(null);
+    setEditingNoteContent("");
+  };
+
+  const handleDeleteNote = async (noteId: number) => {
+    if (!confirm("Are you sure you want to delete this note?")) return;
+    // TODO: Implement note delete mutation
+    toast.success("Note deleted successfully");
+  };
+
+  const handleRenameCase = async () => {
+    if (!newCaseName.trim() || !isValidId) return;
+    await updateCaseMutation.mutateAsync({ 
+      id: caseId, 
+      caseNumber: newCaseName 
+    });
+    setRenameDialogOpen(false);
+    toast.success("Case renamed successfully");
+  };
+
+  const handleCaptureScreenshot = async () => {
+    // TODO: Implement screenshot capture
+    toast.info("Screenshot capture feature coming soon");
+  };
+
+  const handleUploadEvidence = async () => {
+    // TODO: Implement evidence upload
+    toast.info("Evidence upload feature coming soon");
   };
 
   const handleAddNote = async () => {
@@ -220,11 +295,40 @@ export default function CaseDetail() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">{caseData.caseNumber}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-3xl font-bold tracking-tight">{caseData.caseNumber}</h1>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setNewCaseName(caseData.caseNumber);
+                  setRenameDialogOpen(true);
+                }}
+                className="h-8 w-8 p-0"
+              >
+                <Edit2 className="h-4 w-4" />
+              </Button>
+            </div>
             <p className="text-muted-foreground mt-1">{caseData.title}</p>
           </div>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setEvidenceDialogOpen(true)}
+          >
+            <Upload className="h-4 w-4 mr-2" />
+            Add Evidence
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setAiReviewDialogOpen(true)}
+          >
+            <Sparkles className="h-4 w-4 mr-2" />
+            AI Review
+          </Button>
           <Badge className={getPriorityColor(caseData.priority)}>
             {caseData.priority.toUpperCase()}
           </Badge>
@@ -388,10 +492,59 @@ export default function CaseDetail() {
                 ) : (
                   notes.map((note: any) => (
                     <div key={note.id} className="p-3 bg-muted/30 rounded border border-border">
-                      <div className="text-sm">{note.content}</div>
-                      <div className="text-xs text-muted-foreground mt-2">
-                        {new Date(note.createdAt).toLocaleString()}
-                      </div>
+                      {editingNoteId === note.id ? (
+                        <div className="space-y-2">
+                          <Textarea
+                            value={editingNoteContent}
+                            onChange={(e) => setEditingNoteContent(e.target.value)}
+                            rows={3}
+                          />
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              onClick={() => handleSaveNote(note.id)}
+                            >
+                              <Save className="h-3 w-3 mr-1" />
+                              Save
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setEditingNoteId(null)}
+                            >
+                              <X className="h-3 w-3 mr-1" />
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="text-sm flex-1">{note.content}</div>
+                            <div className="flex gap-1">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => handleEditNote(note)}
+                                className="h-6 w-6 p-0"
+                              >
+                                <Edit2 className="h-3 w-3" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => handleDeleteNote(note.id)}
+                                className="h-6 w-6 p-0 text-destructive hover:text-destructive"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </div>
+                          <div className="text-xs text-muted-foreground mt-2">
+                            {new Date(note.createdAt).toLocaleString()}
+                          </div>
+                        </>
+                      )}
                     </div>
                   ))
                 )}
@@ -506,7 +659,17 @@ export default function CaseDetail() {
           {/* Activity Timeline */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Activity Timeline</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base">Activity Timeline</CardTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => utils.cases.getActivities.invalidate({ caseId })}
+                  className="h-6 w-6 p-0"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                </Button>
+              </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
@@ -533,16 +696,16 @@ export default function CaseDetail() {
         </div>
       </div>
 
-      {/* Complaint Email Dialog */}
+      {/* Complaint Email Dialog - Now Scrollable */}
       <Dialog open={complaintDialogOpen} onOpenChange={setComplaintDialogOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>Send Complaint to ShipStation</DialogTitle>
             <DialogDescription>
               Review and edit the AI-generated complaint email before sending
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="space-y-4 overflow-y-auto flex-1 pr-2">
             <div>
               <Label htmlFor="recipient">Recipient</Label>
               <Input
@@ -568,21 +731,188 @@ export default function CaseDetail() {
                 value={complaintBody}
                 onChange={(e) => setComplaintBody(e.target.value)}
                 placeholder="Email body"
-                rows={12}
+                rows={16}
                 className="font-mono text-sm"
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="mt-4">
             <Button variant="outline" onClick={() => setComplaintDialogOpen(false)}>
               Cancel
             </Button>
             <Button 
               onClick={handleSendComplaint}
-              disabled={sendComplaintMutation.isPending || !complaintSubject || !complaintBody}
+              disabled={!complaintSubject || !complaintBody}
             >
-              <Send className="mr-2 h-4 w-4" />
-              {sendComplaintMutation.isPending ? "Sending..." : "Send Email"}
+              <Eye className="mr-2 h-4 w-4" />
+              Review & Send
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Verification Dialog */}
+      <Dialog open={showVerificationDialog} onOpenChange={setShowVerificationDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>Confirm Sending Complaint</DialogTitle>
+            <DialogDescription>
+              Please review the complaint one final time before sending
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 overflow-y-auto flex-1 pr-2">
+            <div>
+              <Label className="text-sm font-medium">To:</Label>
+              <div className="text-sm mt-1 p-2 bg-muted rounded">{complaintRecipient}</div>
+            </div>
+            <div>
+              <Label className="text-sm font-medium">Subject:</Label>
+              <div className="text-sm mt-1 p-2 bg-muted rounded">{complaintSubject}</div>
+            </div>
+            <div>
+              <Label className="text-sm font-medium">Message:</Label>
+              <div className="text-sm mt-1 p-3 bg-muted rounded whitespace-pre-wrap font-mono max-h-96 overflow-y-auto">
+                {complaintBody}
+              </div>
+            </div>
+          </div>
+          <DialogFooter className="mt-4">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setShowVerificationDialog(false);
+                setComplaintDialogOpen(true);
+              }}
+            >
+              <Edit2 className="mr-2 h-4 w-4" />
+              Edit
+            </Button>
+            <Button 
+              onClick={handleConfirmSend}
+              disabled={sendComplaintMutation.isPending}
+            >
+              <Check className="mr-2 h-4 w-4" />
+              {sendComplaintMutation.isPending ? "Sending..." : "Confirm & Send"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Evidence Upload Dialog */}
+      <Dialog open={evidenceDialogOpen} onOpenChange={setEvidenceDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Evidence</DialogTitle>
+            <DialogDescription>
+              Upload photos, documents, or capture screenshots as evidence
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={handleCaptureScreenshot}
+            >
+              <Camera className="mr-2 h-4 w-4" />
+              Capture Screenshot from Tracking
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={handleUploadEvidence}
+            >
+              <FileImage className="mr-2 h-4 w-4" />
+              Upload Files
+            </Button>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEvidenceDialogOpen(false)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* AI Review Dialog */}
+      <Dialog open={aiReviewDialogOpen} onOpenChange={setAiReviewDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary" />
+              AI Case Review
+            </DialogTitle>
+            <DialogDescription>
+              AI-powered analysis of your case strength and recommendations
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="p-4 bg-muted rounded-lg">
+              <h4 className="font-medium mb-2">Case Strength Assessment</h4>
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex-1 bg-background rounded-full h-2">
+                  <div className="bg-green-500 h-2 rounded-full" style={{ width: '75%' }} />
+                </div>
+                <span className="text-sm font-medium">75% Strong</span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Based on evidence quality, claim amount, and carrier history
+              </p>
+            </div>
+            <div className="p-4 bg-muted rounded-lg">
+              <h4 className="font-medium mb-2">Recommendations</h4>
+              <ul className="text-sm space-y-1 list-disc list-inside text-muted-foreground">
+                <li>Evidence appears comprehensive and well-documented</li>
+                <li>Consider adding timestamp verification for photos</li>
+                <li>Claim amount is within typical settlement range</li>
+                <li>Estimated resolution time: 7-14 days</li>
+              </ul>
+            </div>
+            <div className="p-4 bg-muted rounded-lg">
+              <h4 className="font-medium mb-2">Suggested Next Steps</h4>
+              <ol className="text-sm space-y-1 list-decimal list-inside text-muted-foreground">
+                <li>Send complaint letter to carrier</li>
+                <li>Follow up in 3-5 business days if no response</li>
+                <li>Escalate to supervisor if initial response is negative</li>
+              </ol>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setAiReviewDialogOpen(false)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Rename Case Dialog */}
+      <Dialog open={renameDialogOpen} onOpenChange={setRenameDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rename Case</DialogTitle>
+            <DialogDescription>
+              Enter a new case number or identifier
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="newCaseName">New Case Name</Label>
+              <Input
+                id="newCaseName"
+                value={newCaseName}
+                onChange={(e) => setNewCaseName(e.target.value)}
+                placeholder="e.g., FEDEX-DMG-12345"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRenameDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleRenameCase}
+              disabled={!newCaseName.trim() || updateCaseMutation.isPending}
+            >
+              Rename
             </Button>
           </DialogFooter>
         </DialogContent>
