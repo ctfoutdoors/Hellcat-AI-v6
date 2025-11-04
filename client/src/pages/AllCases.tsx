@@ -41,7 +41,10 @@ import {
   Save,
   ChevronDown,
   Chrome,
-  Zap
+  Zap,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -68,6 +71,10 @@ export default function AllCases() {
   const [priorityFilter, setPriorityFilter] = useState<string>("all");
   const [savedFilters, setSavedFilters] = useState<Array<{name: string, filters: any}>>([]);
   const [filterName, setFilterName] = useState("");
+  
+  // Sorting state
+  const [sortColumn, setSortColumn] = useState<string | null>(null);
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
   const { data: allCases, isLoading } = trpc.cases.list.useQuery({
     searchTerm: searchTerm || undefined,
@@ -98,7 +105,66 @@ export default function AllCases() {
     if (priorityFilter !== "all") {
       cases = cases.filter(c => c.priority === priorityFilter);
     }
+    
+    // Apply sorting
+    if (sortColumn && cases) {
+      cases = [...cases].sort((a, b) => {
+        let aVal: any;
+        let bVal: any;
+        
+        switch (sortColumn) {
+          case 'claimAmount':
+            aVal = parseFloat(a.claimAmount || "0");
+            bVal = parseFloat(b.claimAmount || "0");
+            break;
+          case 'created':
+            aVal = new Date(a.createdAt).getTime();
+            bVal = new Date(b.createdAt).getTime();
+            break;
+          case 'priority':
+            const priorityOrder = { urgent: 4, high: 3, medium: 2, low: 1 };
+            aVal = priorityOrder[a.priority as keyof typeof priorityOrder] || 0;
+            bVal = priorityOrder[b.priority as keyof typeof priorityOrder] || 0;
+            break;
+          case 'status':
+            aVal = a.status;
+            bVal = b.status;
+            break;
+          default:
+            return 0;
+        }
+        
+        if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
+        if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
+        return 0;
+      });
+    }
   }
+  
+  const handleSort = (column: string) => {
+    if (sortColumn === column) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortColumn(column);
+      setSortDirection('asc');
+    }
+  };
+  
+  const SortableHeader = ({ column, children }: { column: string, children: React.ReactNode }) => (
+    <TableHead 
+      className="cursor-pointer select-none hover:bg-muted/50"
+      onClick={() => handleSort(column)}
+    >
+      <div className="flex items-center gap-2">
+        {children}
+        {sortColumn === column ? (
+          sortDirection === 'asc' ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />
+        ) : (
+          <ArrowUpDown className="h-4 w-4 opacity-50" />
+        )}
+      </div>
+    </TableHead>
+  );
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
@@ -529,12 +595,12 @@ export default function AllCases() {
                       />
                     </TableHead>
                     <TableHead>Case #</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Priority</TableHead>
+                    <SortableHeader column="status">Status</SortableHeader>
+                    <SortableHeader column="priority">Priority</SortableHeader>
                     <TableHead>Type</TableHead>
                     <TableHead>Carrier</TableHead>
-                    <TableHead>Claim Amount</TableHead>
-                    <TableHead>Created</TableHead>
+                    <SortableHeader column="claimAmount">Claim Amount</SortableHeader>
+                    <SortableHeader column="created">Created</SortableHeader>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>

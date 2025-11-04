@@ -1176,3 +1176,47 @@
 - [x] Add AI-powered case analysis display (evidence quality, likelihood of success)
 - [x] Add AI suggestion for optimal resolution strategy
 - [ ] Connect to real AI backend - TODO: needs LLM integration
+
+
+## 🎯 IMMEDIATE: Wire Evidence Upload Functionality
+
+- [ ] Create file input for evidence upload
+- [ ] Implement screenshot capture from tracking URL
+- [ ] Add Evidence card section to case detail page
+- [ ] Display uploaded evidence in a gallery/grid
+- [ ] Store evidence metadata in database
+- [ ] Upload files to S3 storage
+- [ ] Add delete evidence functionality
+
+
+## 🎯 IMMEDIATE: Add Table Sorting
+
+- [x] Add sortable column headers to cases table
+- [x] Implement sort by claim amount (low to high, high to low)
+- [x] Implement sort by created date
+- [x] Implement sort by priority
+- [x] Implement sort by status
+- [x] Add visual indicators (up/down arrows) for active sort
+
+
+## 🎯 IMMEDIATE: Enhanced Case Data & Search
+
+### Customer & Order Integration
+- [ ] Add customer name field to cases
+- [ ] Add customer address fields (shipping & billing)
+- [ ] Add order number link to cases
+- [ ] Add order date to cases
+- [ ] Add all ecommerce data fields (SKU, product name, quantity, price)
+- [ ] Update database schema with new fields
+- [ ] Display customer info in case detail page
+- [ ] Display order info in case detail page
+
+### Enhanced Search
+- [ ] Update search to query customer name
+- [ ] Update search to query customer address
+- [ ] Update search to query order number
+- [ ] Update search to query product SKU
+- [ ] Update search to query tracking number
+- [ ] Implement relevance scoring for search results
+- [ ] Show search result highlights
+- [ ] Add "quick search" autocomplete dropdown

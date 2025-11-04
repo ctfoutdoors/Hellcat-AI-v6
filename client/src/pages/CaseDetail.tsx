@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,9 @@ export default function CaseDetail() {
   const [aiReviewDialogOpen, setAiReviewDialogOpen] = useState(false);
   const [renameDialogOpen, setRenameDialogOpen] = useState(false);
   const [newCaseName, setNewCaseName] = useState("");
+  const [screenshotUrl, setScreenshotUrl] = useState("");
+  const [isCapturingScreenshot, setIsCapturingScreenshot] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Validate and parse ID
   const caseId = id ? parseInt(id, 10) : NaN;

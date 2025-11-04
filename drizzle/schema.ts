@@ -93,6 +93,39 @@ export const cases = mysqlTable("cases", {
   trackingNumber: varchar("trackingNumber", { length: 100 }),
   claimAmount: decimal("claimAmount", { precision: 10, scale: 2 }),
   recoveredAmount: decimal("recoveredAmount", { precision: 10, scale: 2 }),
+  
+  // Customer Information
+  customerName: varchar("customerName", { length: 255 }),
+  customerEmail: varchar("customerEmail", { length: 320 }),
+  customerPhone: varchar("customerPhone", { length: 50 }),
+  
+  // Shipping Address
+  shippingAddress1: varchar("shippingAddress1", { length: 255 }),
+  shippingAddress2: varchar("shippingAddress2", { length: 255 }),
+  shippingCity: varchar("shippingCity", { length: 100 }),
+  shippingState: varchar("shippingState", { length: 50 }),
+  shippingZip: varchar("shippingZip", { length: 20 }),
+  shippingCountry: varchar("shippingCountry", { length: 100 }),
+  
+  // Billing Address
+  billingAddress1: varchar("billingAddress1", { length: 255 }),
+  billingAddress2: varchar("billingAddress2", { length: 255 }),
+  billingCity: varchar("billingCity", { length: 100 }),
+  billingState: varchar("billingState", { length: 50 }),
+  billingZip: varchar("billingZip", { length: 20 }),
+  billingCountry: varchar("billingCountry", { length: 100 }),
+  
+  // Order Information
+  orderNumber: varchar("orderNumber", { length: 100 }),
+  orderDate: timestamp("orderDate"),
+  orderTotal: decimal("orderTotal", { precision: 10, scale: 2 }),
+  
+  // Product Information
+  productSku: varchar("productSku", { length: 100 }),
+  productName: varchar("productName", { length: 500 }),
+  productQuantity: int("productQuantity"),
+  productPrice: decimal("productPrice", { precision: 10, scale: 2 }),
+  
   assignedTo: int("assignedTo"),
   templateId: int("templateId"),
   aiSuccessProbability: int("aiSuccessProbability"),
