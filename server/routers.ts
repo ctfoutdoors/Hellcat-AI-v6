@@ -443,6 +443,111 @@ export const appRouter = router({
         return await db.getCaseComplaints(input.caseId);
       }),
   }),
+
+  // ==================== INVENTORY MANAGEMENT ====================
+  inventory: router({
+    // Dashboard & Overview
+    overview: protectedProcedure.query(async () => {
+      const overview = await db.getInventoryOverview();
+      const valuation = await db.calculateInventoryValuation();
+      const lowStock = await db.getLowStockProducts();
+      const topProducts = await db.getTopProductsByValue(10);
+      return { overview, valuation, lowStock, topProducts };
+    }),
+
+    byLocation: protectedProcedure
+      .input(z.object({ locationId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getInventoryByLocation(input.locationId);
+      }),
+
+    locations: protectedProcedure.query(async () => {
+      return await db.getInventoryLocations();
+    }),
+
+    // Product Management
+    products: protectedProcedure
+      .input(
+        z
+          .object({
+            page: z.number().optional(),
+            limit: z.number().optional(),
+            category: z.string().optional(),
+          })
+          .optional()
+      )
+      .query(async ({ input }) => {
+        return await db.getProducts(input || {});
+      }),
+
+    productDetail: protectedProcedure
+      .input(z.object({ productId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getProductWithStock(input.productId);
+      }),
+
+    searchProducts: protectedProcedure
+      .input(z.object({ query: z.string(), limit: z.number().optional() }))
+      .query(async ({ input }) => {
+        return await db.searchProducts(input.query, input.limit);
+      }),
+
+    upsertProduct: protectedProcedure
+      .input(
+        z.object({
+          id: z.number().optional(),
+          sku: z.string(),
+          barcode: z.string().optional(),
+          name: z.string(),
+          description: z.string().optional(),
+          category: z.string().optional(),
+          cost: z.number(),
+          price: z.number(),
+          margin: z.number().optional(),
+          supplier: z.string().optional(),
+          leadTimeDays: z.number().optional(),
+          isActive: z.boolean().optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const productId = await db.upsertProduct(input);
+        return { success: true, productId };
+      }),
+
+    // Stock Management
+    adjustStock: protectedProcedure
+      .input(
+        z.object({
+          productId: z.number(),
+          locationId: z.number(),
+          quantity: z.number(),
+          movementType: z.string(),
+          referenceType: z.string().optional(),
+          referenceId: z.number().optional(),
+          notes: z.string().optional(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        return await db.adjustStock({
+          ...input,
+          performedBy: ctx.user!.id,
+        });
+      }),
+
+    stockMovements: protectedProcedure
+      .input(
+        z
+          .object({
+            productId: z.number().optional(),
+            locationId: z.number().optional(),
+            limit: z.number().optional(),
+          })
+          .optional()
+      )
+      .query(async ({ input }) => {
+        return await db.getStockMovements(input || {});
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

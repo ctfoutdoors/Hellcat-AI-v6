@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql, desc, and, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { users, type InsertUser } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -1048,4 +1048,440 @@ export async function captureScreenshotProof(caseId: number, screenshotUrl: stri
     documentType: "screenshot",
     uploadedBy,
   });
+}
+
+
+// ==================== INVENTORY MANAGEMENT ====================
+
+import {
+  products,
+  inventoryLocations,
+  inventoryStock,
+  stockMovements,
+  pricingHistory,
+  supplierPerformance,
+  productAnalytics,
+} from "../drizzle/schema";
+
+export type Product = typeof products.$inferSelect;
+export type InsertProduct = typeof products.$inferInsert;
+export type InventoryLocation = typeof inventoryLocations.$inferSelect;
+export type InventoryStock = typeof inventoryStock.$inferSelect;
+export type StockMovement = typeof stockMovements.$inferSelect;
+
+/**
+ * Get inventory overview with key metrics
+ */
+export async function getInventoryOverview() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Get total inventory value
+  const stockWithProducts = await db
+    .select({
+      productId: inventoryStock.productId,
+      quantity: inventoryStock.quantity,
+      cost: products.cost,
+      price: products.price,
+    })
+    .from(inventoryStock)
+    .leftJoin(products, eq(inventoryStock.productId, products.id));
+
+  const totalValue = stockWithProducts.reduce(
+    (sum, item) => sum + (item.quantity || 0) * (item.cost || 0),
+    0
+  );
+  const totalRetailValue = stockWithProducts.reduce(
+    (sum, item) => sum + (item.quantity || 0) * (item.price || 0),
+    0
+  );
+  const totalUnits = stockWithProducts.reduce((sum, item) => sum + (item.quantity || 0), 0);
+
+  // Get low stock count
+  const lowStockItems = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(inventoryStock)
+    .where(sql`${inventoryStock.quantity} < ${inventoryStock.reorderPoint}`);
+
+  // Get recent movements
+  const recentMovements = await db
+    .select()
+    .from(stockMovements)
+    .orderBy(desc(stockMovements.createdAt))
+    .limit(10);
+
+  return {
+    totalValue,
+    totalRetailValue,
+    potentialProfit: totalRetailValue - totalValue,
+    totalUnits,
+    lowStockCount: lowStockItems[0]?.count || 0,
+    recentMovements,
+  };
+}
+
+/**
+ * Get inventory by location
+ */
+export async function getInventoryByLocation(locationId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const stockAtLocation = await db
+    .select({
+      id: inventoryStock.id,
+      productId: inventoryStock.productId,
+      sku: products.sku,
+      name: products.name,
+      quantity: inventoryStock.quantity,
+      reservedQuantity: inventoryStock.reservedQuantity,
+      availableQuantity: sql<number>`${inventoryStock.quantity} - ${inventoryStock.reservedQuantity}`,
+      cost: products.cost,
+      price: products.price,
+      value: sql<number>`${inventoryStock.quantity} * ${products.cost}`,
+      reorderPoint: inventoryStock.reorderPoint,
+      needsReorder: sql<boolean>`${inventoryStock.quantity} < ${inventoryStock.reorderPoint}`,
+    })
+    .from(inventoryStock)
+    .leftJoin(products, eq(inventoryStock.productId, products.id))
+    .where(eq(inventoryStock.locationId, locationId));
+
+  return stockAtLocation;
+}
+
+/**
+ * Calculate real-time inventory valuation
+ */
+export async function calculateInventoryValuation() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Total valuation
+  const totalVal = await db
+    .select({
+      totalCost: sql<number>`SUM(${inventoryStock.quantity} * ${products.cost})`,
+      totalRetail: sql<number>`SUM(${inventoryStock.quantity} * ${products.price})`,
+      totalUnits: sql<number>`SUM(${inventoryStock.quantity})`,
+    })
+    .from(inventoryStock)
+    .leftJoin(products, eq(inventoryStock.productId, products.id));
+
+  // By location
+  const byLocation = await db
+    .select({
+      locationId: inventoryStock.locationId,
+      locationName: inventoryLocations.name,
+      totalValue: sql<number>`SUM(${inventoryStock.quantity} * ${products.cost})`,
+      units: sql<number>`SUM(${inventoryStock.quantity})`,
+    })
+    .from(inventoryStock)
+    .leftJoin(products, eq(inventoryStock.productId, products.id))
+    .leftJoin(inventoryLocations, eq(inventoryStock.locationId, inventoryLocations.id))
+    .groupBy(inventoryStock.locationId, inventoryLocations.name);
+
+  // By category
+  const byCategory = await db
+    .select({
+      category: products.category,
+      totalValue: sql<number>`SUM(${inventoryStock.quantity} * ${products.cost})`,
+      units: sql<number>`SUM(${inventoryStock.quantity})`,
+    })
+    .from(inventoryStock)
+    .leftJoin(products, eq(inventoryStock.productId, products.id))
+    .groupBy(products.category);
+
+  return {
+    total: totalVal[0],
+    byLocation,
+    byCategory,
+  };
+}
+
+/**
+ * Get low stock products with AI reorder recommendations
+ */
+export async function getLowStockProducts() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const lowStock = await db
+    .select({
+      productId: products.id,
+      sku: products.sku,
+      name: products.name,
+      currentStock: sql<number>`SUM(${inventoryStock.quantity})`,
+      reserved: sql<number>`SUM(${inventoryStock.reservedQuantity})`,
+      reorderPoint: inventoryStock.reorderPoint,
+      reorderQuantity: inventoryStock.reorderQuantity,
+      supplier: products.supplier,
+      leadTimeDays: products.leadTimeDays,
+      cost: products.cost,
+    })
+    .from(inventoryStock)
+    .leftJoin(products, eq(inventoryStock.productId, products.id))
+    .where(sql`${inventoryStock.quantity} < ${inventoryStock.reorderPoint}`)
+    .groupBy(
+      products.id,
+      products.sku,
+      products.name,
+      inventoryStock.reorderPoint,
+      inventoryStock.reorderQuantity,
+      products.supplier,
+      products.leadTimeDays,
+      products.cost
+    );
+
+  return lowStock;
+}
+
+/**
+ * Get top products by value
+ */
+export async function getTopProductsByValue(limit: number = 10) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const topProducts = await db
+    .select({
+      productId: products.id,
+      sku: products.sku,
+      name: products.name,
+      totalQuantity: sql<number>`SUM(${inventoryStock.quantity})`,
+      totalValue: sql<number>`SUM(${inventoryStock.quantity} * ${products.cost})`,
+      cost: products.cost,
+      price: products.price,
+    })
+    .from(inventoryStock)
+    .leftJoin(products, eq(inventoryStock.productId, products.id))
+    .groupBy(products.id, products.sku, products.name, products.cost, products.price)
+    .orderBy(desc(sql`SUM(${inventoryStock.quantity} * ${products.cost})`))
+    .limit(limit);
+
+  return topProducts;
+}
+
+/**
+ * Create or update product
+ */
+export async function upsertProduct(product: InsertProduct) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  if (product.id) {
+    // Update existing
+    await db.update(products).set(product).where(eq(products.id, product.id));
+    return product.id;
+  } else {
+    // Insert new
+    const result = await db.insert(products).values(product);
+    return result[0].insertId;
+  }
+}
+
+/**
+ * Get product by ID with stock levels
+ */
+export async function getProductWithStock(productId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const product = await db.select().from(products).where(eq(products.id, productId)).limit(1);
+
+  if (product.length === 0) return null;
+
+  const stockLevels = await db
+    .select({
+      locationId: inventoryStock.locationId,
+      locationName: inventoryLocations.name,
+      quantity: inventoryStock.quantity,
+      reservedQuantity: inventoryStock.reservedQuantity,
+      availableQuantity: sql<number>`${inventoryStock.quantity} - ${inventoryStock.reservedQuantity}`,
+      reorderPoint: inventoryStock.reorderPoint,
+    })
+    .from(inventoryStock)
+    .leftJoin(inventoryLocations, eq(inventoryStock.locationId, inventoryLocations.id))
+    .where(eq(inventoryStock.productId, productId));
+
+  return {
+    ...product[0],
+    stockLevels,
+  };
+}
+
+/**
+ * Search products by SKU or name
+ */
+export async function searchProducts(query: string, limit: number = 50) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const searchPattern = `%${query}%`;
+
+  const results = await db
+    .select({
+      id: products.id,
+      sku: products.sku,
+      name: products.name,
+      category: products.category,
+      cost: products.cost,
+      price: products.price,
+      supplier: products.supplier,
+      totalStock: sql<number>`(SELECT SUM(quantity) FROM inventory_stock WHERE productId = products.id)`,
+    })
+    .from(products)
+    .where(
+      or(
+        sql`${products.sku} LIKE ${searchPattern}`,
+        sql`${products.name} LIKE ${searchPattern}`,
+        sql`${products.barcode} LIKE ${searchPattern}`
+      )
+    )
+    .limit(limit);
+
+  return results;
+}
+
+/**
+ * Adjust stock level (add or remove inventory)
+ */
+export async function adjustStock(params: {
+  productId: number;
+  locationId: number;
+  quantity: number; // Positive for add, negative for remove
+  movementType: string;
+  referenceType?: string;
+  referenceId?: number;
+  notes?: string;
+  performedBy: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { productId, locationId, quantity, movementType, referenceType, referenceId, notes, performedBy } = params;
+
+  // Update stock level
+  const currentStock = await db
+    .select()
+    .from(inventoryStock)
+    .where(and(eq(inventoryStock.productId, productId), eq(inventoryStock.locationId, locationId)))
+    .limit(1);
+
+  if (currentStock.length === 0) {
+    // Create new stock record
+    await db.insert(inventoryStock).values({
+      productId,
+      locationId,
+      quantity: Math.max(0, quantity),
+      reservedQuantity: 0,
+      reorderPoint: 10,
+      reorderQuantity: 50,
+    });
+  } else {
+    // Update existing
+    const newQuantity = Math.max(0, currentStock[0].quantity + quantity);
+    await db
+      .update(inventoryStock)
+      .set({ quantity: newQuantity })
+      .where(eq(inventoryStock.id, currentStock[0].id));
+  }
+
+  // Record movement
+  await db.insert(stockMovements).values({
+    productId,
+    locationId,
+    movementType,
+    quantity,
+    referenceType,
+    referenceId,
+    notes,
+    performedBy,
+  });
+
+  return { success: true };
+}
+
+/**
+ * Get stock movement history
+ */
+export async function getStockMovements(params: {
+  productId?: number;
+  locationId?: number;
+  limit?: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { productId, locationId, limit = 100 } = params;
+
+  let query = db
+    .select({
+      id: stockMovements.id,
+      productId: stockMovements.productId,
+      productSku: products.sku,
+      productName: products.name,
+      locationId: stockMovements.locationId,
+      locationName: inventoryLocations.name,
+      movementType: stockMovements.movementType,
+      quantity: stockMovements.quantity,
+      notes: stockMovements.notes,
+      createdAt: stockMovements.createdAt,
+    })
+    .from(stockMovements)
+    .leftJoin(products, eq(stockMovements.productId, products.id))
+    .leftJoin(inventoryLocations, eq(stockMovements.locationId, inventoryLocations.id))
+    .orderBy(desc(stockMovements.createdAt))
+    .limit(limit);
+
+  if (productId) {
+    query = query.where(eq(stockMovements.productId, productId)) as any;
+  }
+  if (locationId) {
+    query = query.where(eq(stockMovements.locationId, locationId)) as any;
+  }
+
+  return await query;
+}
+
+/**
+ * Get all inventory locations
+ */
+export async function getInventoryLocations() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return await db.select().from(inventoryLocations).where(eq(inventoryLocations.isActive, true));
+}
+
+/**
+ * Get all products with pagination
+ */
+export async function getProducts(params: { page?: number; limit?: number; category?: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { page = 1, limit = 50, category } = params;
+  const offset = (page - 1) * limit;
+
+  let query = db
+    .select({
+      id: products.id,
+      sku: products.sku,
+      name: products.name,
+      category: products.category,
+      cost: products.cost,
+      price: products.price,
+      margin: products.margin,
+      supplier: products.supplier,
+      isActive: products.isActive,
+      totalStock: sql<number>`(SELECT SUM(quantity) FROM inventory_stock WHERE productId = products.id)`,
+    })
+    .from(products)
+    .limit(limit)
+    .offset(offset);
+
+  if (category) {
+    query = query.where(eq(products.category, category)) as any;
+  }
+
+  return await query;
 }

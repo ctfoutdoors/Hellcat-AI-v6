@@ -6,6 +6,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import DashboardLayout from "./components/DashboardLayout";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Dashboard from "./pages/Dashboard";
+import InventoryDashboard from "./pages/InventoryDashboard";
 import Cases from "./pages/Cases";
 import AllCases from "./pages/AllCases";
 import ImportCases from "./pages/ImportCases";
@@ -47,8 +48,8 @@ function Router() {
   return (
     <DashboardLayout>
       <Switch>
-        <Route path="/" component={Dashboard} />
-        
+        <Route path={"/"} component={Dashboard} />
+      <Route path={"/inventory"} component={InventoryDashboard} />       
         {/* Cases Module */}
         <Route path="/cases" component={AllCases} />
         <Route path="/cases/new" component={NewCase} />

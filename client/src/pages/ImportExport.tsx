@@ -77,10 +77,6 @@ export default function ImportExport() {
         { row: 78, field: "date", message: "Date format incorrect" },
         { row: 134, field: "amount", message: "Amount exceeds maximum limit" },
       ],
-      warnings: [
-        { row: 23, field: "notes", message: "Notes field is empty" },
-        { row: 56, field: "status", message: "Status defaulted to 'Pending'" },
-      ],
     };
 
     setValidationResults(mockValidation);

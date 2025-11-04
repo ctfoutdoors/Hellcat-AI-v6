@@ -513,6 +513,50 @@ export const inventoryLevels = mysqlTable("inventory_levels", {
   productIdx: index("product_idx").on(table.productId),
 }));
 
+export const inventoryLocations = mysqlTable("inventory_locations", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  code: varchar("code", { length: 50 }).notNull().unique(),
+  type: varchar("type", { length: 50 }),
+  address: text("address"),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const inventoryStock = mysqlTable("inventory_stock", {
+  id: int("id").autoincrement().primaryKey(),
+  productId: int("productId").notNull(),
+  locationId: int("locationId").notNull(),
+  quantity: int("quantity").default(0).notNull(),
+  reservedQuantity: int("reservedQuantity").default(0).notNull(),
+  availableQuantity: int("availableQuantity").default(0).notNull(),
+  reorderPoint: int("reorderPoint"),
+  reorderQuantity: int("reorderQuantity"),
+  lastCountDate: timestamp("lastCountDate"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  productLocationIdx: index("product_location_idx").on(table.productId, table.locationId),
+}));
+
+export const stockMovements = mysqlTable("stock_movements", {
+  id: int("id").autoincrement().primaryKey(),
+  productId: int("productId").notNull(),
+  locationId: int("locationId").notNull(),
+  quantity: int("quantity").notNull(),
+  movementType: varchar("movementType", { length: 50 }).notNull(),
+  referenceType: varchar("referenceType", { length: 50 }),
+  referenceId: int("referenceId"),
+  notes: text("notes"),
+  performedBy: int("performedBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({
+  productIdx: index("product_idx").on(table.productId),
+  locationIdx: index("location_idx").on(table.locationId),
+  createdAtIdx: index("created_at_idx").on(table.createdAt),
+}));
+
 export const purchaseOrders = mysqlTable("purchase_orders", {
   id: int("id").autoincrement().primaryKey(),
   poNumber: varchar("poNumber", { length: 100 }).notNull().unique(),
