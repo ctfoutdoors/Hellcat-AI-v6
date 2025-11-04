@@ -1278,3 +1278,15 @@
 - [x] Update Settings page to show all available themes (System, HellcatAI, Blue, Dark Gray, Night, Light)
 - [x] Ensure theme selection persists and applies correctly
 
+
+
+## 🎯 CURRENT: Flyover Row Effect
+
+### Trading Platform-Style Hover Effect
+- [x] Add subtle background color change on row hover (bg-accent/5)
+- [x] Add left border accent on hover (4px green primary color)
+- [x] Implement smooth transition animation (200ms duration)
+- [x] Add subtle shadow/glow effect (green glow with 15px blur)
+- [x] Ensure effect works with all themes (uses semantic color tokens)
+- [x] Test hover effect doesn't interfere with clickable elements (cursor-pointer added)
+

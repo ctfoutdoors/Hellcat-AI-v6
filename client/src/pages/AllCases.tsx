@@ -607,7 +607,10 @@ export default function AllCases() {
                 <TableBody>
                   {cases && cases.length > 0 ? (
                     cases.map((caseItem) => (
-                      <TableRow key={caseItem.id}>
+                      <TableRow 
+                        key={caseItem.id}
+                        className="group cursor-pointer transition-all duration-200 hover:bg-accent/5 hover:border-l-4 hover:border-l-primary hover:shadow-[0_0_15px_rgba(16,185,129,0.1)] relative"
+                      >
                         <TableCell>
                           <Checkbox
                             checked={selectedCases.has(caseItem.id)}
