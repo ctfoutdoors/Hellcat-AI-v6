@@ -7,6 +7,7 @@ import DashboardLayout from "./components/DashboardLayout";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Dashboard from "./pages/Dashboard";
 import InventoryDashboard from "./pages/InventoryDashboard";
+import InventoryLive from "./pages/InventoryLive";
 import ProductsManagement from "./pages/ProductsManagement";
 import Cases from "./pages/Cases";
 import AllCases from "./pages/AllCases";
@@ -65,6 +66,7 @@ function Router() {
         <Route path="/orders/:id" component={OrderDetail} />
         
         {/* Inventory Module */}
+        <Route path="/inventory/live" component={InventoryLive} />
         <Route path="/inventory" component={InventoryDashboard} />
         <Route path="/inventory/stock-levels" component={StockLevels} />
         <Route path="/inventory/products" component={ProductsManagement} />
