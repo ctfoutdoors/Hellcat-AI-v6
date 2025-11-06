@@ -27,9 +27,11 @@ import { monitorCarrierEmails, getGmailMonitoringStatus } from './integrations/g
 import { getStampsCredentials, getBalanceReportURL, authenticateStamps, getStampsURL } from './stampscom';
 import type { URLType } from './stampscom';
 import { integrationsRouter } from './routers/integrations';
+import { storesRouter } from './routers/stores';
 
 export const appRouter = router({
   integrations: integrationsRouter,
+  stores: storesRouter,
   orders: router({
     list: publicProcedure
       .input(z.object({

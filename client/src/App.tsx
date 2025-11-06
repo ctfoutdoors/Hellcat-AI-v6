@@ -21,6 +21,7 @@ import CaseDetail from "./pages/CaseDetail";
 import Orders from "./pages/Orders";
 import OrdersManagement from "./pages/OrdersManagement";
 import OrderDetail from "./pages/OrderDetail";
+import OrdersByChannel from "./pages/OrdersByChannel";
 import Inventory from "./pages/Inventory";
 import InventoryManagement from "./pages/InventoryManagement";
 import PurchaseOrders from "./pages/PurchaseOrders";
@@ -64,7 +65,8 @@ function Router() {
         
         {/* Orders Module */}
         <Route path="/orders" component={OrdersManagement} />
-        <Route path="/orders/:id" component={OrderDetail} />
+        <Route path="/orders/:channel" component={OrdersByChannel} />
+        <Route path="/order/:id" component={OrderDetail} />
         
         {/* Inventory Module */}
         <Route path="/inventory/live" component={InventoryLive} />

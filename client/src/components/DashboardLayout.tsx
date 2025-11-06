@@ -59,7 +59,15 @@ const menuItems: MenuItem[] = [
   {
     title: "Orders",
     icon: ShoppingCart,
-    path: "/orders",
+    children: [
+      { title: "All Orders", path: "/orders" },
+      { title: "Website (CTF)", path: "/orders/website" },
+      { title: "Amazon", path: "/orders/amazon" },
+      { title: "eBay", path: "/orders/ebay" },
+      { title: "Shopify", path: "/orders/shopify" },
+      { title: "WooCommerce", path: "/orders/woocommerce" },
+      { title: "Other Channels", path: "/orders/other" },
+    ],
   },
   {
     title: "Inventory",
