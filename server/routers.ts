@@ -26,8 +26,10 @@ import { createShipStationClient } from './integrations/shipstation';
 import { monitorCarrierEmails, getGmailMonitoringStatus } from './integrations/gmail';
 import { getStampsCredentials, getBalanceReportURL, authenticateStamps, getStampsURL } from './stampscom';
 import type { URLType } from './stampscom';
+import { integrationsRouter } from './routers/integrations';
 
 export const appRouter = router({
+  integrations: integrationsRouter,
   orders: router({
     list: publicProcedure
       .input(z.object({
